@@ -56,6 +56,7 @@ struct MessengerExample(Copyable, Movable):
         self.ints = [0, 0]
         self.string = ""
         self.strings = ["", ""]
+
     def next(mut self) -> MFloat[2]:
 
         
@@ -96,12 +97,13 @@ struct MessengerExample(Copyable, Movable):
             print("Received trig")
 
         
-        def recv_floats(vals: List[Float64]) capturing -> None:
+        def recv_floats(vals: List[Float64]) {mut self} -> None:
             for val in vals:
-                self.floats.append(val)
+                # self.floats.append(val)
+                val
             print("Appended the following floats to self.floats: ", vals, " self.floats is now holding: ", self.floats)
 
-        self.m.address_callback[recv_floats]("callback")
+        _ = self.m.notify_address_callback("callback", recv_floats)
 
         var out = MFloat[2](0.0, 0.0)
         for i in range(2):

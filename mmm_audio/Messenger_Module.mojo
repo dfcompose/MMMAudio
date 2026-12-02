@@ -135,7 +135,7 @@ struct Messenger(Copyable, Movable):
         return False
 
 
-    def notify_address_callback[T: Copyable & Deinitable, //, call_back: def(T) capturing -> None](mut self, name: String) -> Bool:
+    def notify_address_callback[T: Copyable & Deinitable, //, call_back: def(T) -> None](ref self, name: String, cb: call_back) -> Bool:
         """
         Get notified if a message is received and execute a provided callback function with its value.
 
@@ -150,7 +150,7 @@ struct Messenger(Copyable, Movable):
 
         Args:
             name: A `String` to identify the message sent from Python.
-
+            cb: The capturing callback to run when.
         Returns:
             A `Bool` indicating whether a message was sent from Python under the specified name.
         """
@@ -159,13 +159,13 @@ struct Messenger(Copyable, Movable):
                 ref manager = self._messenger_manager[]
                 var opt = manager._get_message[T](self.get_name_with_namespace(name)[])
                 if opt:
-                    call_back(opt.value())
+                    cb(opt.value())
                     return True
             except error:
                 print("Error occurred while handling callback message. Error: ", error)
         return False
 
-    def address_callback[T: Copyable & Deinitable, //, call_back: def(T) capturing -> None](mut self, name: String):
+    def address_callback[T: Copyable & Deinitable, //, call_back: def(T) -> None](mut self, name: String):
         """
         Executes a given callback function with a value sent from Python.
 
