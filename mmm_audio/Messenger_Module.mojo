@@ -3,6 +3,7 @@ from std.collections import Dict, Set
 from std.sys import size_of
 from std.utils.coord import CoordLike
 from std.origin import MutUntrackedOrigin
+from std.memory.alloc import unsafe_alloc
 
 
 trait WorldIsMessagable:
@@ -60,6 +61,13 @@ struct Messenger(Copyable, Movable):
         self.namespace = namespace
         self.key_dict = Dict[String, String]()
 
+
+
+    @staticmethod
+    def create[W: WorldIsMessagable](world: Pointer[mut=True, W, MutUntrackedOrigin], namespace: Optional[String] = None) -> Pointer[Messenger, MutUntrackedOrigin]:
+        var new_mess = unsafe_alloc[Messenger](1)
+        new_mess.unsafe_write(Messenger(world, namespace))
+        return new_mess
 
     @doc_hidden
     def get_name_with_namespace(mut self, name: String) raises -> Pointer[mut=False, String, origin_of(self.key_dict[name])]:
@@ -135,7 +143,7 @@ struct Messenger(Copyable, Movable):
         return False
 
 
-    def notify_address_callback[T: Copyable & Deinitable, //, call_back: def(T) -> None](ref self, name: String, cb: call_back) -> Bool:
+    def notify_address_callback[T: Copyable & Deinitable, //, call_back: def(T) -> None](mut self, name: String, cb: call_back) -> Bool:
         """
         Get notified if a message is received and execute a provided callback function with its value.
 
@@ -146,11 +154,11 @@ struct Messenger(Copyable, Movable):
 
         Parameters:
             T: The callback's argument type, inferred from `call_back`.
-            call_back: A callback function that takes the message value as its argument.
+            call_back: Compile time function definition. This should not be changed.
 
         Args:
             name: A `String` to identify the message sent from Python.
-            cb: The capturing callback to run when.
+            cb: A callback function to be ran when a message is received.
         Returns:
             A `Bool` indicating whether a message was sent from Python under the specified name.
         """
@@ -165,7 +173,7 @@ struct Messenger(Copyable, Movable):
                 print("Error occurred while handling callback message. Error: ", error)
         return False
 
-    def address_callback[T: Copyable & Deinitable, //, call_back: def(T) -> None](mut self, name: String):
+    def address_callback[T: Copyable & Deinitable, //, call_back: def(T) -> None](mut self, name: String, cb: call_back):
         """
         Executes a given callback function with a value sent from Python.
 
@@ -180,8 +188,9 @@ struct Messenger(Copyable, Movable):
 
         Args:
             name: A `String` to identify the message sent from Python.
+            cb: A callback function to be ran when a message is received.
         """
-        _ = self.notify_address_callback[call_back](name)
+        _ = self.notify_address_callback(name, cb)
 
     def update_all[T: Copyable & Deinitable, //](mut self, name: String, mut param: List[T]):
         """Update a List with every value sent from Python under `name` since the last block, in the order they were received.
@@ -226,7 +235,7 @@ struct Messenger(Copyable, Movable):
                 print("Error occurred while updating message '", name, "'. Error: ", error)
         return False
 
-    def notify_address_callback_all[T: Copyable & Deinitable, //, call_back: def(List[T]) capturing -> None](mut self, name: String) -> Bool:
+    def notify_address_callback_all[T: Copyable & Deinitable, //, call_back: def(List[T]) -> None](mut self, name: String, cb: call_back) -> Bool:
         """
         Get notified if any messages are received and execute a provided callback function with all of their values, in the order they were received.
 
@@ -240,7 +249,7 @@ struct Messenger(Copyable, Movable):
 
         Args:
             name: A `String` to identify the messages sent from Python.
-
+            cb: A callback function to be ran when a message is received.
         Returns:
             A `Bool` indicating whether any messages were sent from Python under the specified name.
         """
@@ -249,13 +258,13 @@ struct Messenger(Copyable, Movable):
                 ref manager = self._messenger_manager[]
                 var opt = manager._get_messages[T](self.get_name_with_namespace(name)[])
                 if opt:
-                    call_back(opt.value())
+                    cb(opt.value())
                     return True
             except error:
                 print("Error occurred while handling callback message. Error: ", error)
         return False
 
-    def address_callback_all[T: Copyable & Deinitable, //, call_back: def(List[T]) capturing -> None](mut self, name: String):
+    def address_callback_all[T: Copyable & Deinitable, //, call_back: def(List[T]) -> None](mut self, name: String, cb: call_back):
         """
         Executes a given callback function with every value sent from Python under `name` since the last block, in the order they were received.
 
@@ -267,8 +276,9 @@ struct Messenger(Copyable, Movable):
 
         Args:
             name: A `String` to identify the messages sent from Python.
+            cb: A callback function to be ran when a message is received. 
         """
-        _ = self.notify_address_callback_all[call_back](name)
+        _ = self.notify_address_callback_all(name, cb)
 
 @doc_hidden
 struct Message[T: Copyable & Deinitable](Movable, Copyable):
