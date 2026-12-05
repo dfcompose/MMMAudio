@@ -88,6 +88,7 @@ def on_exit():
 
 ############# WARNING: Modifying any of the code below is likely to break your export. Proceed with caution #############################
 
+# You can change the default settings by changing the default argument values for this function.
 def restart_audio(block_size = 128, in_device = "default", out_device = "default"):
     global mmm_audio
 
