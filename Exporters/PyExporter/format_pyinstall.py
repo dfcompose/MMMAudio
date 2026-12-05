@@ -41,10 +41,60 @@ from pathlib import Path
 import sys
 sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}") #
 
-from mmm_python import *
+
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QCheckBox
 
 app = QApplication([])
+
+# Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
+mmm_audio = None
+main_window = QMainWindow()
+
+
+###################### Imports go here ##########################
+
+from mmm_python import *
+
+
+###################### Your Application ##########################
+
+def main():
+    # Runs the on_startup function when the PySide6 app loads.
+    QTimer.singleShot(0, on_startup)
+    app.aboutToQuit.connect(on_exit)
+    main_window.setWindowTitle("{q1}")
+    main_window.resize(600, 100) # Your window can be resized here
+
+    content = QWidget() # Add GUI to content, not main_window itself.
+
+
+
+    main_window.setCentralWidget(content)
+    main_window.show()
+    main_window.raise_()
+    
+    app.exec()
+
+def on_startup():
+    # What your application does when booted.
+    restart_audio()
+
+def on_exit():
+    # What your application does on close.
+    global mmm_audio
+    mmm_audio.stop_process()
+
+
+############# WARNING: Modifying any of the code below is likely to break your export #############################
+
+def restart_audio():
+    global mmm_audio
+    if not hasattr(sys, '_MEIPASS'):
+        mmm_audio = MMMAudio(128, release=(get_resource_path("/{q3}/bin/{split_engine}"), get_resource_path("/{q3}/bin/{split_graph}")))
+    else:
+        mmm_audio = MMMAudio(128, release=(get_resource_path("/bin/{split_engine}"), get_resource_path("/bin/{split_graph}")))
+
+    return mmm_audio
 
 def get_resource_path(relative_path):
 
@@ -53,26 +103,6 @@ def get_resource_path(relative_path):
     else:
         base_path = os.getcwd()
     return base_path + relative_path
-
-
-
-def main():
-
-    if not hasattr(sys, '_MEIPASS'):
-        mmm_audio = MMMAudio(128, release=(get_resource_path("/{q3}/bin/{split_engine}"), get_resource_path("/{q3}/bin/{split_graph}")))
-    else:
-        mmm_audio = MMMAudio(128, release=(get_resource_path("/bin/{split_engine}"), get_resource_path("/bin/{split_graph}")))
-
-    window = QWidget()
-    window.setWindowTitle("{q1}")
-    window.resize(600, 100)
-
-
-    window.show()
-    window.raise_()
-
-    # Start the application's event loop
-    app.exec()
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()
