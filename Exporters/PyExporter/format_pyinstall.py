@@ -41,7 +41,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}") #
 
-
+from Exporters.PyExporter.gui import MMMDeviceDialog
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QCheckBox
 
 app = QApplication([])
@@ -62,6 +62,7 @@ def main():
     # Runs the on_startup function when the PySide6 app loads.
     QTimer.singleShot(0, on_startup)
     app.aboutToQuit.connect(on_exit)
+    add_menus()
     main_window.setWindowTitle("{q1}")
     main_window.resize(600, 100) # Your window can be resized here
 
@@ -85,14 +86,28 @@ def on_exit():
     mmm_audio.stop_process()
 
 
-############# WARNING: Modifying any of the code below is likely to break your export #############################
+############# WARNING: Modifying any of the code below is likely to break your export. Proceed with caution #############################
 
-def restart_audio():
+def restart_audio(block_size = 128, in_device = "default", out_device = "default"):
     global mmm_audio
+
+    if mmm_audio:
+        mmm_audio.stop_process()
+
     if not hasattr(sys, '_MEIPASS'):
-        mmm_audio = MMMAudio(128, release=(get_resource_path("/{q3}/bin/{split_engine}"), get_resource_path("/{q3}/bin/{split_graph}")))
+        # These settings are only applied when the application is launched from VSCode. You can change them without effecting the exported executable.
+        mmm_audio = MMMAudio(
+        blocksize=block_size, 
+        in_device=in_device, 
+        out_device=out_device, 
+        release=(get_resource_path("/{q3}/bin/{split_engine}"), get_resource_path("/{q3}/bin/{split_graph}")))
     else:
-        mmm_audio = MMMAudio(128, release=(get_resource_path("/bin/{split_engine}"), get_resource_path("/bin/{split_graph}")))
+        # These should never be changed.
+        mmm_audio = MMMAudio(
+        blocksize=block_size, 
+        in_device=in_device, 
+        out_device=out_device, 
+        release=(get_resource_path("/bin/{split_engine}"), get_resource_path("/bin/{split_graph}")))
 
     return mmm_audio
 
@@ -103,6 +118,36 @@ def get_resource_path(relative_path):
     else:
         base_path = os.getcwd()
     return base_path + relative_path
+
+def add_menus():
+    global main_window
+
+    menu = main_window.menuBar()
+
+    menu.addMenu("&File")
+
+    mmm_audio_menu = menu.addMenu("&MMMAudio")
+    devices_button = QAction("Select Device", main_window)
+    devices_button.triggered.connect(select_device_dialog)
+    
+    mmm_audio_menu.addAction(devices_button)
+
+def select_device_dialog():
+    global mmm_audio
+    devices = mmm_audio.py_get_audio_devices()
+    out = []
+    dlg = MMMDeviceDialog(main_window, devices)
+    if dlg.exec():
+        dev, block = dlg.get_output()
+        restart_audio(
+            block_size=block,
+            in_device=dev,
+            out_device=dev
+        )
+        print(out)
+    else:
+        pass
+
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()

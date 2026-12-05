@@ -1,0 +1,53 @@
+from PySide6.QtWidgets import QWidget, QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
+
+
+class MMMDeviceDialog(QDialog):
+    def __init__(self, parent, device_info: dict):
+        super().__init__(parent)
+
+        devices = []
+
+        for device in device_info:
+            devices.append(device)
+        
+        self.dev_info = device_info
+        self.setWindowTitle("MMMAudio: Device Settings")
+
+        self.resize(500, 300)
+
+        container = QWidget()
+        v_layout = QVBoxLayout()
+
+
+        device_layout = QHBoxLayout()
+
+        device_list_text = QLabel("Devices: ")
+        device_layout.addWidget(device_list_text)
+
+        self.device_combo = QComboBox()
+        self.device_combo.addItems(devices)
+        device_layout.addWidget(self.device_combo)
+
+        v_layout.addLayout(device_layout)
+
+        block_layout = QHBoxLayout()
+
+        block_list_text = QLabel("Block Size: ")
+        block_layout.addWidget(block_list_text)
+
+        self.block_combo = QComboBox()
+        self.block_combo.addItems([str(pow(2, i+6)) for i in range(8)])
+        self.block_combo.setCurrentIndex(1)
+        block_layout.addWidget(self.block_combo)
+
+        v_layout.addLayout(block_layout)
+
+        buttons = (QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttonBox = QDialogButtonBox(buttons)
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+        v_layout.addWidget(self.buttonBox)
+        self.setLayout(v_layout)
+
+    def get_output(self) -> list:
+        return self.device_combo.currentText(), int(self.block_combo.currentText())
