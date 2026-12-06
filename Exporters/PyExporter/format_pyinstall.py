@@ -58,6 +58,13 @@ midi_task = None
 # Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
 mmm_audio = None
 main_window = QMainWindow()
+default_settings = {{
+    "midi_in": 1,
+    "in_device": "default",
+    "out_device": "default",
+    "blocksize": 128,
+    "osc_port": 5005
+}}
 
 def main():
     # Runs the on_startup function when the PySide6 app loads.
@@ -87,7 +94,14 @@ def on_startup():
 def on_exit():
     # What your application does on close.
     global mmm_audio
+    global midi_task
     mmm_audio.stop_process()
+    if midi_task:
+        midi_task.cancel()
+
+# OSC handling here, see the OSCExample example
+def osc_callback(client_address, key, *args):
+        print(f"From:  {{client_address}} | key: {{key}} | Args:  {{args}}")
 
 # Midi handling here, see the MidiKeyboard example
 def midi_callback(msg, timestamp, data=None):
@@ -97,7 +111,7 @@ def midi_callback(msg, timestamp, data=None):
 ############# WARNING: Modifying any of the code below is likely to break your export. Proceed with caution #############################
 
 # You can change the default settings by changing the default argument values for this function.
-def restart_audio(block_size = 128, in_device = "default", out_device = "default"):
+def restart_audio(block_size = default_settings["blocksize"], in_device = default_settings["in_device"], out_device = default_settings["out_device"]):
     global mmm_audio
 
     if mmm_audio:
@@ -158,7 +172,10 @@ def select_device_dialog():
         pass
 
 async def midi_loop(port):
-    print("midi")
+    from mmm_python.OSCServer import OSCServer
+
+    osc_server = OSCServer("0.0.0.0", default_settings["osc_port"], osc_callback)
+
     in_port = midi.MidiIn()
     in_port.open_port(0)
     in_port.set_callback(midi_callback)
