@@ -42,14 +42,9 @@ import sys
 sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}") #
 
 from Exporters.PyExporter.gui import MMMDeviceDialog
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
-
-app = QApplication([])
-
-# Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
-mmm_audio = None
-main_window = QMainWindow()
 
 
 ###################### Imports go here ##########################
@@ -58,6 +53,11 @@ from mmm_python import *
 
 
 ###################### Your Application ##########################
+app = QApplication([])
+
+# Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
+mmm_audio = None
+main_window = QMainWindow()
 
 def main():
     # Runs the on_startup function when the PySide6 app loads.
@@ -80,6 +80,7 @@ def main():
 def on_startup():
     # What your application does when booted.
     restart_audio()
+    mmm_audio.start_audio()
 
 def on_exit():
     # What your application does on close.
