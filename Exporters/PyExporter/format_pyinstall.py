@@ -42,7 +42,8 @@ import sys
 sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}") #
 
 from Exporters.PyExporter.gui import MMMDeviceDialog
-from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QCheckBox
+from PySide6.QtGui import QAction, QIcon
+from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
 
 app = QApplication([])
 
