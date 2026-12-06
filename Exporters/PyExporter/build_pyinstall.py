@@ -17,19 +17,23 @@ def main():
     
     if dlg.exec():
         path, resources = dlg.get_output()
+        
     else:
         return
 
     sep = os.pathsep
     ppath = str(Path(__file__).resolve().parent.parent.parent)
     path = path.removeprefix(ppath).removeprefix("/")
-    resources = resources.removeprefix(ppath).removeprefix("/")
+    if not resources == "":
+        resources = resources.removeprefix(ppath).removeprefix("/")
 
     with open(ppath + "/" + path + "/pyinstaller_paths.mmm", "r", encoding="utf-8") as file:
         paths = json.load(file)
-
+    
     tmp = shutil.copy(paths["py_file"], ppath)
-    shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources, dirs_exist_ok=True)
+    
+    if not resources == "":
+        shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources, dirs_exist_ok=True)
 
     time.sleep(1)
 
@@ -37,6 +41,7 @@ def main():
     graph_rel = Path(paths["graph_path"]).relative_to(ppath)
 
     if sys.platform.startswith("linux"):
+
         # Build with PyInstaller
         if not resources == "":
             PyInstaller.__main__.run([
@@ -49,6 +54,7 @@ def main():
                 tmp
             ])
         else:
+            print("Without resources")
             PyInstaller.__main__.run([
                 "--onefile",
                 "--clean",
@@ -58,7 +64,7 @@ def main():
                 tmp
             ])
         # Creates an installer script (required for projects that use resources)
-        with open(ppath + "/" + path + "/install.sh", "w", encoding="utf-8") as file:
+        with open(ppath + "/" + path + "/dist/install.sh", "w", encoding="utf-8") as file:
             file.write(f"""
 #!/bin/bash
 
@@ -82,6 +88,7 @@ if command -v update-desktop-database &> /dev/null; then
     update-desktop-database "$TARGET_DIR"
 fi
             """)
+            
     elif sys.platform == "darwin":
         if not resources == "":
             PyInstaller.__main__.run([
