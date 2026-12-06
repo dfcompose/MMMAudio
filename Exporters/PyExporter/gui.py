@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
+from PySide6.QtWidgets import QLineEdit, QFileDialog, QWidget, QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QPushButton
 import supriya_midi as midi
 
 class MMMDeviceDialog(QDialog):
@@ -65,4 +65,74 @@ class MMMDeviceDialog(QDialog):
         return self.device_combo.currentText(), int(self.block_combo.currentText()), self.midi_combo.currentText()
 
     
+class BuildDialog(QDialog):
 
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("MMMAudio: Device Settings")
+
+        self.resize(500, 300)
+
+        container = QWidget()
+        v_layout = QVBoxLayout()
+
+
+        path_layout = QHBoxLayout()
+
+        path_text = QLabel("Path to Project Directory: ")
+        path_layout.addWidget(path_text)
+
+        self.path_line = QLineEdit()
+
+        path_layout.addWidget(self.path_line)
+
+        self.path_button = QPushButton()
+        self.path_button.clicked.connect(self.path_push)
+
+        path_layout.addWidget(self.path_button)
+
+        v_layout.addLayout(path_layout)
+
+
+
+
+        resource_layout = QHBoxLayout()
+
+        resource_text = QLabel("Path to Resources: ")
+        resource_layout.addWidget(resource_text)
+
+        self.resource_line = QLineEdit()
+       
+        resource_layout.addWidget(self.resource_line)
+
+        self.resource_button = QPushButton()
+        self.resource_button.clicked.connect(self.resource_push)
+
+        resource_layout.addWidget(self.resource_button)
+
+        v_layout.addLayout(resource_layout)
+
+        
+
+        buttons = (QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttonBox = QDialogButtonBox(buttons)
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+        v_layout.addWidget(self.buttonBox)
+        self.setLayout(v_layout)
+        pass
+
+    def path_push(self):
+        path_to = QFileDialog(self).getExistingDirectory()
+
+        self.path_line.setText(path_to)
+        pass
+
+    def resource_push(self):
+            res_to = QFileDialog(self).getExistingDirectory()
+
+            self.resource_line.setText(res_to)
+            pass
+    
+    def get_output(self):
+        return self.path_line.text(), self.resource_line.text()

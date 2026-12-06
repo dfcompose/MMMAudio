@@ -1,22 +1,35 @@
 from pathlib import Path
+from gui import BuildDialog
+from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
 import PyInstaller.__main__
 import sys
 import os
 import json
 import shutil
 import time
+app = QApplication([])
 
 def main():
-    path = input("Path to source folder (the folder generated when creating a template): ")
-    resources = input("Path to folder holding resources (audio files, json files, etc): ")
+    # path = input("Path to source folder (the folder generated when creating a template): ")
+    # resources = input("Path to folder holding resources (audio files, json files, etc): ")
     
+    dlg = BuildDialog()
+    
+    if dlg.exec():
+        path, resources = dlg.get_output()
+    else:
+        return
+
     sep = os.pathsep
     ppath = str(Path(__file__).resolve().parent.parent.parent)
+    path = path.removeprefix(ppath).removeprefix("/")
+    resources = resources.removeprefix(ppath).removeprefix("/")
+
     with open(ppath + "/" + path + "/pyinstaller_paths.mmm", "r", encoding="utf-8") as file:
         paths = json.load(file)
 
     tmp = shutil.copy(paths["py_file"], ppath)
-    shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources)
+    shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources, dirs_exist_ok=True)
 
     time.sleep(1)
 
@@ -42,7 +55,7 @@ def main():
 
 FILENAME={paths["graph"]}
 TARGET_DIR="$HOME/.local/share/applications"
-TARGET_FILE="$TARGET_DIR/$FILENAME"
+TARGET_FILE="$TARGET_DIR/$FILENAME.desktop"
 
 mkdir -p "$TARGET_DIR"
 
