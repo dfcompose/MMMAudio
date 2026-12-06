@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QWidget, QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayout, QComboBox, QLabel
-
+import supriya_midi as midi
 
 class MMMDeviceDialog(QDialog):
     def __init__(self, parent, device_info: dict):
@@ -42,6 +42,18 @@ class MMMDeviceDialog(QDialog):
 
         v_layout.addLayout(block_layout)
 
+        midi_layout = QHBoxLayout()
+
+        midi_list_text = QLabel("Midi In: ")
+        midi_layout.addWidget(midi_list_text)
+
+        self.midi_combo = QComboBox()
+        self.midi_combo.addItems(midi.list_ports())
+
+        midi_layout.addWidget(self.midi_combo)
+
+        v_layout.addLayout(midi_layout)
+
         buttons = (QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttonBox = QDialogButtonBox(buttons)
         self.buttonBox.accepted.connect(self.accept)
@@ -50,4 +62,7 @@ class MMMDeviceDialog(QDialog):
         self.setLayout(v_layout)
 
     def get_output(self) -> list:
-        return self.device_combo.currentText(), int(self.block_combo.currentText())
+        return self.device_combo.currentText(), int(self.block_combo.currentText()), self.midi_combo.currentText()
+
+    
+

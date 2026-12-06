@@ -10,8 +10,8 @@ def main():
 
     q1 = input("Graph Name: ")
     q2 = input("Package Name: ")
-    q3 = input("Installation path: ")
-
+    q3 = input("Project path: ")
+    q4 = input("Would you like to use the default PySide6 GUI template? (you will have to create your own GUI and async handling if no): Y/n")
     if not q3:
         q3 = "NewTemplate"
 
@@ -45,7 +45,7 @@ from Exporters.PyExporter.gui import MMMDeviceDialog
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
-
+import PySide6.QtAsyncio as QtAsyncio
 
 ###################### Imports go here ##########################
 
@@ -54,7 +54,7 @@ from mmm_python import *
 
 ###################### Your Application ##########################
 app = QApplication([])
-
+midi_task = None
 # Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
 mmm_audio = None
 main_window = QMainWindow()
@@ -75,17 +75,23 @@ def main():
     main_window.show()
     main_window.raise_()
     
-    app.exec()
+
 
 def on_startup():
+    global midi_task
     # What your application does when booted.
     restart_audio()
     mmm_audio.start_audio()
+    midi_task = asyncio.create_task(midi_loop())
 
 def on_exit():
     # What your application does on close.
     global mmm_audio
     mmm_audio.stop_process()
+
+# Midi handling here, see the MidiKeyboard example
+def midi_callback(msg, timestamp, data=None):
+    parsed = midi.MidiMessage.parse(msg)
 
 
 ############# WARNING: Modifying any of the code below is likely to break your export. Proceed with caution #############################
@@ -141,16 +147,27 @@ def select_device_dialog():
     out = []
     dlg = MMMDeviceDialog(main_window, devices)
     if dlg.exec():
-        dev, block = dlg.get_output()
+        dev, block, midi_dev = dlg.get_output()
         restart_audio(
             block_size=block,
             in_device=dev,
             out_device=dev
         )
-        print(out)
+        
     else:
         pass
 
+async def midi_loop(port):
+    print("midi")
+    in_port = midi.MidiIn()
+    in_port.open_port(0)
+    in_port.set_callback(midi_callback)
+
+    try:
+        while True:
+            await asyncio.sleep(1)
+    except KeyboardInterrupt:
+        print("Exiting.")
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()
