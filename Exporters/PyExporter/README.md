@@ -71,6 +71,9 @@ This is an experimental feature and is subject to change. Some things that would
     * Midi device selection : ✅
     * Num channels selection : ❌ (Not sure if this should even be exposed)
     * Remember selections : ❌
-* Add resource folder so resource files can be bundled (Not sure if necessary.)
+* Add resource folder so resource files can be bundled.
+    * Linux : ✅
+    * Mac : ??? Not sure if it will work the same way.
+* Add linux installation script.
 * Clean up spec files after export
 * Serialization (allow saving device setup?)

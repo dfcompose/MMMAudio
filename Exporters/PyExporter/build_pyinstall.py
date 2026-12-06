@@ -4,11 +4,12 @@ import sys
 import os
 import json
 import shutil
-
+import time
 
 def main():
     # graph = input("What is the name of the python file (.py extension can be excluded): ").split(".")[0] + ".py"
     path = input("Path to source folder (the folder generated when creating a template): ")
+    resources = input("Path to folder holding resources (audio files, json files, etc): ")
     
     sep = os.pathsep
     ppath = str(Path(__file__).resolve().parent.parent.parent)
@@ -18,17 +19,19 @@ def main():
     
 
     tmp = shutil.copy(paths["py_file"], ppath)
+    shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources)
 
+    time.sleep(1)
 
     eng_rel = Path(paths["engine_path"]).relative_to(ppath)
     graph_rel = Path(paths["graph_path"]).relative_to(ppath)
 
     if sys.platform.startswith("linux"):
         PyInstaller.__main__.run([
-            # "--onefile",
+            "--onefile",
             "--clean",
             f"--distpath={path}/dist",
-            f"--add-data=/home/drew/Documents/GitHub/MMMAudio/resources/*{sep}resources",
+            f"--add-data={ppath}/{resources}{sep}{resources}",
             f"--add-bin={paths["graph_path"]}{sep}bin",
             f"--add-bin={paths["engine_path"]}{sep}bin",
             tmp
