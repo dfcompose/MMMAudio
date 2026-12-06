@@ -66,5 +66,11 @@ This is an experimental feature and is subject to change. Some things that would
 * Decrease size of Mac export
 * Stop Mac export from rebuilding matplotlib font cache on every startup
 * Add a menu bar that allows for the MMMAudio instance's settings to be changed (ie. in/out device, block size, number of inputs/outputs, etc.)
-* Add resource folder so resource files can be bundled
+    * Audio device selection : ✅
+    * Block size selection : ✅
+    * Midi device selection : ✅
+    * Num channels selection : ❌ (Not sure if this should even be exposed)
+    * Remember selections : ❌
+* Add resource folder so resource files can be bundled (Not sure if necessary.)
 * Clean up spec files after export
+* Serialization (allow saving device setup?)
