@@ -7,7 +7,7 @@ import shutil
 
 
 def main():
-    graph = input("What is the name of the python file (.py extension can be excluded): ").split(".")[0] + ".py"
+    # graph = input("What is the name of the python file (.py extension can be excluded): ").split(".")[0] + ".py"
     path = input("Path to source folder (the folder generated when creating a template): ")
     
     sep = os.pathsep
@@ -16,7 +16,7 @@ def main():
         paths = json.load(file)
 
     
-    print(ppath)
+
     tmp = shutil.copy(paths["py_file"], ppath)
 
 
@@ -25,9 +25,10 @@ def main():
 
     if sys.platform.startswith("linux"):
         PyInstaller.__main__.run([
-            "--onefile",
+            # "--onefile",
             "--clean",
             f"--distpath={path}/dist",
+            f"--add-data=/home/drew/Documents/GitHub/MMMAudio/resources/*{sep}resources",
             f"--add-bin={paths["graph_path"]}{sep}bin",
             f"--add-bin={paths["engine_path"]}{sep}bin",
             tmp
