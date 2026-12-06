@@ -35,11 +35,12 @@ def main():
 # You will need to implement any logic in this python script, this should be
 # as straightforward as copy and pasting any code into the main() function
 # and aligning the variable name that stores the mmm_audio instance (mmm_audio by default.)
+# Do not move or rename any of the generated files, doing so may break the exporter.
 
 import multiprocessing
 from pathlib import Path
 import sys
-sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}") #
+sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}")
 
 from Exporters.PyExporter.gui import MMMDeviceDialog
 from Exporters.PyExporter.rebuild_bins import quick_build
