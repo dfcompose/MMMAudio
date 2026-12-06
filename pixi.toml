@@ -36,9 +36,11 @@ cmd = "mkdocs serve"
 
 [tasks]
 
-create_template = "python ./Exporters/PyExporter/format_pyinstall.py"
+create_template = "python ./Exporters/PyExporter/format_pyinstall.py False"
+create_template_and_struct = "python ./Exporters/PyExporter/format_pyinstall.py True"
 build_pyinstall = "python ./Exporters/PyExporter/build_pyinstall.py"
 rebuild_bins = "python ./Exporters/PyExporter/rebuild_bins.py"
+
 
 [dependencies]
 mojo = ">=1.0.0,<2"
@@ -101,3 +103,4 @@ mkdocs-simple-hooks = ">=0.1.5, <0.2"
 supriya-midi = ">=26.9b0, <27"
 mido = ">=1.3.3, <2"
 pyinstaller = ">=6.22.3, <7"
+pyglet = ">=2.1.19, <3"

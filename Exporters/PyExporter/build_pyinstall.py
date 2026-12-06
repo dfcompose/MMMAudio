@@ -38,16 +38,25 @@ def main():
 
     if sys.platform.startswith("linux"):
         # Build with PyInstaller
-        PyInstaller.__main__.run([
-            "--onefile",
-            "--clean",
-            f"--distpath={path}/dist",
-            f"--add-data={ppath}/{resources}{sep}{resources}",
-            f"--add-bin={paths["graph_path"]}{sep}bin",
-            f"--add-bin={paths["engine_path"]}{sep}bin",
-            tmp
-        ])
-
+        if not resources == "":
+            PyInstaller.__main__.run([
+                "--onefile",
+                "--clean",
+                f"--distpath={path}/dist",
+                f"--add-data={ppath}/{resources}{sep}{resources}",
+                f"--add-bin={paths["graph_path"]}{sep}bin",
+                f"--add-bin={paths["engine_path"]}{sep}bin",
+                tmp
+            ])
+        else:
+            PyInstaller.__main__.run([
+                "--onefile",
+                "--clean",
+                f"--distpath={path}/dist",
+                f"--add-bin={paths["graph_path"]}{sep}bin",
+                f"--add-bin={paths["engine_path"]}{sep}bin",
+                tmp
+            ])
         # Creates an installer script (required for projects that use resources)
         with open(ppath + "/" + path + "/install.sh", "w", encoding="utf-8") as file:
             file.write(f"""
@@ -74,17 +83,31 @@ if command -v update-desktop-database &> /dev/null; then
 fi
             """)
     elif sys.platform == "darwin":
-        PyInstaller.__main__.run([
-            "--onedir",
-            "--clean",
-            "--windowed",
-            "--paths=.pixi/envs/default/lib",
-            f"--add-bin=.pixi/envs/default/lib/*.dylib{sep}.",
-            f"--distpath={path}/dist",
-            f"--add-bin={paths["graph_path"]}{sep}bin",
-            f"--add-bin={paths["engine_path"]}{sep}bin",
-            tmp
-        ])
+        if not resources == "":
+            PyInstaller.__main__.run([
+                            "--onedir",
+                            "--clean",
+                            "--windowed",
+                            "--paths=.pixi/envs/default/lib",
+                            f"--add-data={ppath}/{resources}{sep}{resources}",
+                            f"--add-bin=.pixi/envs/default/lib/*.dylib{sep}.",
+                            f"--distpath={path}/dist",
+                            f"--add-bin={paths["graph_path"]}{sep}bin",
+                            f"--add-bin={paths["engine_path"]}{sep}bin",
+                            tmp
+                        ])
+        else:
+            PyInstaller.__main__.run([
+                "--onedir",
+                "--clean",
+                "--windowed",
+                "--paths=.pixi/envs/default/lib",
+                f"--add-bin=.pixi/envs/default/lib/*.dylib{sep}.",
+                f"--distpath={path}/dist",
+                f"--add-bin={paths["graph_path"]}{sep}bin",
+                f"--add-bin={paths["engine_path"]}{sep}bin",
+                tmp
+            ])
 
     Path(tmp).unlink()
 

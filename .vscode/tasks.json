@@ -26,12 +26,22 @@
             
         },
         {
-            "label": "MMMAudio: (PyInstaller) Create Template",
+            "label": "MMMAudio: (PyInstaller) Create Template [Existing Struct]",
             "type": "shell",
             "command": "pixi",
             "args": [
                 "run",
                 "create_template"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "MMMAudio: (PyInstaller) Create Template [Generate New Struct]",
+            "type": "shell",
+            "command": "pixi",
+            "args": [
+                "run",
+                "create_template_and_struct"
             ],
             "problemMatcher": []
         },

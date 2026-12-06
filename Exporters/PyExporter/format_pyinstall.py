@@ -7,16 +7,45 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from mmm_python import *
 
 def main():
-
+    
     q1 = input("Graph Name: ")
-    q2 = input("Package Name: ")
+    if not sys.argv[1]: 
+        q2 = input("Package Name: ")
     q3 = input("Project path: ")
     q4 = input("Would you like to use the default PySide6 GUI template? (you will have to create your own GUI and async handling if no): Y/n")
     if not q3:
         q3 = "NewTemplate"
 
+    if sys.argv[1]:
+        q2 = q3.replace("/", ".")
+        
+
+
     Path(q3).mkdir(parents=True, exist_ok=True)
     Path(q3 + "/bin").mkdir(parents=True, exist_ok=True)
+
+
+    if sys.argv[1]:
+        default_graph = f"""
+from mmm_audio import *
+
+comptime chans = 2
+
+struct {q1}(Movable, Copyable):
+    def __init__(out self, world: World):
+
+        pass
+
+    def next(mut self) -> MFloat[chans]:
+
+        return MFloat[chans](0.0)
+        """
+
+        with open(q3 + "/" + q1 + ".mojo", "w", encoding="utf-8") as file:
+            file.write(default_graph)
+
+        print("file writeen")
+
     engine, graph = MMMAudio.compile(q1, q2)
 
 
@@ -52,7 +81,7 @@ import PySide6.QtAsyncio as QtAsyncio
 ###################### Imports go here ##########################
 
 from mmm_python import *
-
+import supriya_midi as midi
 
 ###################### Your Application ##########################
 app = QApplication([])
@@ -91,7 +120,7 @@ def on_startup():
     # What your application does when booted.
     restart_audio()
     mmm_audio.start_audio()
-    midi_task = asyncio.create_task(midi_loop())
+    midi_task = asyncio.create_task(midi_loop(default_settings["midi_in"]))
 
 def on_exit():
     # What your application does on close.
@@ -115,7 +144,7 @@ def midi_callback(msg, timestamp, data=None):
 # You can change the default settings by changing the default argument values for this function.
 def restart_audio(block_size = default_settings["blocksize"], in_device = default_settings["in_device"], out_device = default_settings["out_device"]):
     global mmm_audio
-    quick_build({q3})
+    quick_build("{q3}")
     if mmm_audio:
         mmm_audio.stop_process()
 
@@ -179,7 +208,7 @@ async def midi_loop(port):
     osc_server = OSCServer("0.0.0.0", default_settings["osc_port"], osc_callback)
 
     in_port = midi.MidiIn()
-    in_port.open_port(0)
+    in_port.open_port(port)
     in_port.set_callback(midi_callback)
 
     try:
@@ -190,7 +219,7 @@ async def midi_loop(port):
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()
-    main()
+    QtAsyncio.run(main(), keep_running=True)
 
     """
 
@@ -215,5 +244,36 @@ if __name__ == "__main__":
         file.write(json.dumps(pyinstaller_settings, indent=4))
 
 
+def with_new_struct():
+    q1 = input("Graph Name: ")
+    q3 = input("Project path: ")
+    q4 = input("Would you like to use the default PySide6 GUI template? (you will have to create your own GUI and async handling if no): Y/n")
+    if not q3:
+        q3 = "NewTemplate"
+
+    q2 = q3.replace("/", ".")
+
+    Path(q3).mkdir(parents=True, exist_ok=True)
+    Path(q3 + "/bin").mkdir(parents=True, exist_ok=True)
+
+    default_graph = f"""
+    from mmm_audio import *
+
+    comptime chans = 2
+
+    struct {q1}(Movable, Copyable):
+        def __init__(out self, world: World):
+
+            pass
+    
+        def next(mut self) -> MFloat[chans]:
+
+            return MFloat[chans](0.0)
+    """
+
+    with open(q3 + q1 + ".mojo", "w", enconding="utf-8") as file:
+        file.write(default_graph)
+
+  
 if __name__ == "__main__":
     main()
