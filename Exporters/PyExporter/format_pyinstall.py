@@ -44,7 +44,8 @@ struct {q1}(Movable, Copyable):
         with open(q3 + "/" + q1 + ".mojo", "w", encoding="utf-8") as file:
             file.write(default_graph)
 
-        print("file writeen")
+        with open(q3 + "/__init__.mojo" , "w", encoding="utf-8") as file:
+            file.write()
 
     engine, graph = MMMAudio.compile(q1, q2)
 
