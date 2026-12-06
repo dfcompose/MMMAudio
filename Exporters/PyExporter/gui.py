@@ -71,7 +71,7 @@ class BuildDialog(QDialog):
         super().__init__()
         self.setWindowTitle("MMMAudio: Device Settings")
 
-        self.resize(500, 300)
+        self.resize(600, 150)
 
         container = QWidget()
         v_layout = QVBoxLayout()
@@ -88,6 +88,7 @@ class BuildDialog(QDialog):
 
         self.path_button = QPushButton()
         self.path_button.clicked.connect(self.path_push)
+        self.path_button.setText("Browse...")
 
         path_layout.addWidget(self.path_button)
 
@@ -107,7 +108,7 @@ class BuildDialog(QDialog):
 
         self.resource_button = QPushButton()
         self.resource_button.clicked.connect(self.resource_push)
-
+        self.resource_button.setText("Browse...")
         resource_layout.addWidget(self.resource_button)
 
         v_layout.addLayout(resource_layout)
