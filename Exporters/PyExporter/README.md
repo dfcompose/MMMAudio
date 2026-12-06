@@ -7,40 +7,80 @@ Builds an executable using PyInstaller that can be run on another computer with 
 
 PyExporter works using three VSCode tasks (You can run a VSCode task by pressing ctrl/cmd+shift+p -> Task: Run Task -> MMMAudio: ...): 
 
-* MMMAudio: (PyInstaller) Create Template
+* MMMAudio: (PyInstaller) Create Template [Existing Graph]
+* MMMAudio: (PyInstaller) Create Template [Generate New Graph]
 * MMMAudio: (PyInstaller) Create Executable
 * MMMAudio: (PyInstaller) Rebuild Binaries
 
-### MMMAudio: (PyInstaller) Create Template 
+### MMMAudio: (PyInstaller) Create Template [Existing Graph]
 
-Creates a directory with included binaries for the MMMAudio graph of choice and the MMMAudio engine, a Python file, and a .mmm file (this file should not be edited). The generated Python file bypasses MMMAudio's compile step and uses the precompiled binaries found in the generated bin/ directory. This generated file includes a main() function where your python code should go. The code outside of the main() function should not be modified. The generated main() function includes a PySide6 window so the exported executable doesn't run as a background task and can be easily terminated. Running the file from VSCode using the play buton should have the same behavior as the exported executable. 
+Creates a directory with included binaries for the MMMAudio graph of choice and the MMMAudio engine, a Python file, and a .mmm file (this file should not be edited). The generated Python file bypasses MMMAudio's compile step and uses the precompiled binaries found in the generated bin/ directory. This generated file includes the following functions:
+
+* main()
+    * Most of your code will be here
+* midi_callback()
+    * What to do with incoming midi messages
+* osc_callback()
+    * What to do with incoming OSC messages
+* on_startup()
+    * Runs once when your application starts
+* on_exit() 
+    * Runs once when your application closes
+
+ Modifying the code outside of these functions could potentially cause your application to not run correctly, do this with caution. The generated main() function includes a minimal PySide6 window so the exported executable doesn't run as a background task and can be easily terminated. Running the file from VSCode using the play buton should have the same behavior as the exported executable. 
 
 ```python
+
 def main():
-    # Handles paths to precompiled binaries when exported. You can change the name of the mmm_audio variable if desired but the paths should not be edited.
-    if not hasattr(sys, '_MEIPASS'):
-        mmm_audio = MMMAudio(128, release=(get_resource_path("/MOEx/bin/MMMAudioEngine.hash-mmm_audio-ce58e3f23ae34ff5.so"), get_resource_path("/MOEx/bin/ManyOscillatorsGraph.hash-9fc4cb78710be9cb.so")))
-    else:
-        mmm_audio = MMMAudio(128, release=(get_resource_path("/bin/MMMAudioEngine.hash-mmm_audio-ce58e3f23ae34ff5.so"), get_resource_path("/bin/ManyOscillatorsGraph.hash-9fc4cb78710be9cb.so")))
+    # Runs the on_startup function when the PySide6 app loads.
+    QTimer.singleShot(0, on_startup)
+    app.aboutToQuit.connect(on_exit)
+    add_menus()
+    main_window.setWindowTitle("{q1}")
+    main_window.resize(600, 100) # Your window can be resized here
 
-    # Replace the GUI with your own or add controls to the GUI as desired
-    window = QWidget()
-    window.setWindowTitle("ManyOscillators")
-    window.resize(600, 100)
+    content = QWidget() # Add GUI to content, not main_window itself.
 
-    #######################################
-    |                                     |
-    |            Your Code Here           |
-    |                                     |
-    #######################################
+    ##################################################################
+    |                                                                |
+    |                      Your code here                            |
+    |                                                                |
+    ##################################################################
 
-    window.show()
-    window.raise_()
+    main_window.setCentralWidget(content)
+    main_window.show()
+    main_window.raise_()
+    
 
-    # Start the application's event loop
-    app.exec()
+def on_startup():
+    global midi_task
+    # What your application does when booted.
+    restart_audio()
+    mmm_audio.start_audio()
+    midi_task = asyncio.create_task(midi_loop(default_settings["midi_in"]))
+
+def on_exit():
+    # What your application does on close.
+    global mmm_audio
+    global midi_task
+    mmm_audio.stop_process()
+    if midi_task:
+        midi_task.cancel()
+
+# OSC handling here, see the OSCExample example
+def osc_callback(client_address, key, *args):
+        print(f"From:  {{client_address}} | key: {{key}} | Args:  {{args}}")
+
+# Midi handling here, see the MidiKeyboard example
+def midi_callback(msg, timestamp, data=None):
+    parsed = midi.MidiMessage.parse(msg)
+
+
 ```
 
+### MMMAudio: (PyInstaller) Create Template [Generate New Graph]
+
+This is the same as the other Create Template task but creates a new .mojo file in the generated directory with a minimal MMMAudio graph inside. This works as a quickstart for a new MMMAudio project that is PyInstaller exportable.
 
 ### MMMAudio: (PyInstaller) Create Executable
 
