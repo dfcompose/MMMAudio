@@ -42,6 +42,7 @@ import sys
 sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}") #
 
 from Exporters.PyExporter.gui import MMMDeviceDialog
+from Exporters.PyExporter.rebuild_bins import quick_build
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
@@ -113,7 +114,7 @@ def midi_callback(msg, timestamp, data=None):
 # You can change the default settings by changing the default argument values for this function.
 def restart_audio(block_size = default_settings["blocksize"], in_device = default_settings["in_device"], out_device = default_settings["out_device"]):
     global mmm_audio
-
+    quick_build({q3})
     if mmm_audio:
         mmm_audio.stop_process()
 
