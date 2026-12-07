@@ -7,12 +7,12 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from mmm_python import *
 
 def main():
-    
+    sys.argv[1] = sys.argv[1] == "True"
     q1 = input("Graph Name: ")
     if not sys.argv[1]: 
         q2 = input("Package Name: ")
     q3 = input("Project path: ")
-    q4 = input("Would you like to use the default PySide6 GUI template? (you will have to create your own GUI and async handling if no): Y/n")
+    # q4 = input("Would you like to use the default PySide6 GUI template? (you will have to create your own GUI and async handling if no): Y/n")
     if not q3:
         q3 = "NewTemplate"
 
