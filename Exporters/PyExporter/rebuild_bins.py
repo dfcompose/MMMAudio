@@ -15,8 +15,8 @@ def quick_build(path):
         paths = json.load(file)
     pass
 
-    Path(dir + "/bin/" + paths["engine_filename"]).unlink()
-    Path(dir + "/bin/" + paths["graph_filename"]).unlink()
+    Path(dir + "/bin/" + paths["engine_filename"]).unlink(missing_ok=True)
+    Path(dir + "/bin/" + paths["graph_filename"]).unlink(missing_ok=True)
 
     engine, graph = MMMAudio.compile(paths["graph"], paths["package"])
 
@@ -37,8 +37,8 @@ def main():
         paths = json.load(file)
     pass
 
-    Path(dir + "/bin/" + paths["engine_filename"]).unlink()
-    Path(dir + "/bin/" + paths["graph_filename"]).unlink()
+    Path(dir + "/bin/" + paths["engine_filename"]).unlink(missing_ok=True)
+    Path(dir + "/bin/" + paths["graph_filename"]).unlink(missing_ok=True)
 
     engine, graph = MMMAudio.compile(paths["graph"], paths["package"])
 

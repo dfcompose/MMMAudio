@@ -127,7 +127,7 @@ def on_exit():
     # What your application does on close.
     global mmm_audio
     global midi_task
-    mmm_audio.stop_process()
+    MMMAudio.exit_all()
     if midi_task:
         midi_task.cancel()
 
