@@ -102,6 +102,7 @@ import supriya_midi as midi
 
 ###################### Your Application ##########################
 app = QApplication([])
+async_queue = asyncio.Queue()
 midi_task = None
 # Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
 mmm_audio = None
@@ -131,15 +132,16 @@ def on_startup():
     # What your application does when booted.
     restart_audio()
     mmm_audio.start_audio()
-    midi_task = asyncio.create_task(midi_loop(default_settings["midi_in"]))
+    midi_task = asyncio.create_task(midi_loop(default_settings["midi_in"], async_queue))
 
 def on_exit():
     # What your application does on close.
     global mmm_audio
     global midi_task
-    MMMAudio.exit_all()
+    
     if midi_task:
         midi_task.cancel()
+        mmm_audio.exit_all()
 
 # OSC handling here, see the OSCExample example
 def osc_callback(client_address, key, *args):
@@ -197,22 +199,30 @@ def select_device_dialog():
     dlg = MMMDeviceDialog(main_window, devices, default_settings)
     if dlg.exec():
         dev, block, midi_dev = dlg.get_output()
-        midi_in = midi.MidiIn()
-        default_settings["midi_in"] = midi_in.get_ports().index(midi_dev)
-        default_settings["in_device"] = dev
-        default_settings["out_device"] = dev
-        default_settings["blocksize"] = block
-        restart_audio(
-            block_size=block,
-            in_device=dev,
-            out_device=dev
-        )
+        if dev != default_settings["in_device"] or int(block) != default_settings["blocksize"]:
+            restart_audio(
+                block_size=block,
+                in_device=dev,
+                out_device=dev
+            )
+            mmm_audio.start_audio()
+            default_settings["in_device"] = dev
+            default_settings["out_device"] = dev
+            default_settings["blocksize"] = block
+        
+        if midi_dev != default_settings["midi_in"]:
+            midi_in = midi.MidiIn()
+            asyncio.create_task(update_midi())
+            default_settings["midi_in"] = midi_in.get_ports().index(midi_dev)
         save_settings()
-        mmm_audio.start_audio()
     else:
         pass
 
-async def midi_loop(port):
+async def update_midi():
+    global async_queue
+    await async_queue.put(default_settings["midi_in"])
+
+async def midi_loop(port, queue):
     from mmm_python.OSCServer import OSCServer
 
     osc_server = OSCServer("0.0.0.0", default_settings["osc_port"], osc_callback)
@@ -223,7 +233,11 @@ async def midi_loop(port):
 
     try:
         while True:
-            await asyncio.sleep(1)
+            new_port = await queue.get()
+            
+            if new_port:
+                in_port.close_port()
+                in_port.open_port(new_port)
     except KeyboardInterrupt:
         print("Exiting.")
 

@@ -5,7 +5,7 @@ Builds an executable using PyInstaller that can be run on another computer with 
 
 ## How to build
 
-PyExporter works using three VSCode tasks (You can run a VSCode task by pressing ctrl/cmd+shift+p -> Task: Run Task -> MMMAudio: ...): 
+PyExporter inclues four VSCode tasks that automate and format a project to be exported using PyInstaller. (You can run a VSCode task by pressing ctrl/cmd+shift+p -> Task: Run Task -> MMMAudio: ...): 
 
 * MMMAudio: (PyInstaller) Create Template [Existing Graph]
 * MMMAudio: (PyInstaller) Create Template [Generate New Graph]
@@ -90,7 +90,7 @@ NOTICE: Mac export is currently extremely large and can take some time to start.
 
 ### MMMAudio: (PyInstaller) Rebuild Binaries
 
-This task recompiles the MMMAudio graph. (Use this if you made a change to your mojo file)
+This task recompiles the MMMAudio graph. (It shouldn't be necessary to use this)
 
 ## Limitations and differences
 
@@ -98,6 +98,7 @@ Almost everything should be available. However, anything hat requires a mojo com
 
 To list audio devices, instead use MMMAudio.py_get_audio_devices(). This uses the compiled MMMAudio graph to get the available devices.
 
+GUIs created with the PyInstaller export aren't usable with the other exporters directly. If you want to use the same GUI code for any of the other exports you will need to make a new python file and copy your GUI code over. 
 
 ## TODO
 
@@ -117,4 +118,4 @@ This is an experimental feature and is subject to change. Some things that would
 * Add linux installation script. ✅
 * Clean up spec files after export. ✅
 * Serialization ❌✅ (partially, default settings do not save with export. This is doable.)
-* Stop supriya_midi ref counted error on exit.
+* Stop supriya_midi ref counted error on exit. [high priority]
