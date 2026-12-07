@@ -13,7 +13,7 @@ class MMMDeviceDialog(QDialog):
         self.dev_info = device_info
         self.setWindowTitle("MMMAudio: Device Settings")
 
-        self.resize(500, 300)
+        self.resize(400, 180)
 
         container = QWidget()
         v_layout = QVBoxLayout()
