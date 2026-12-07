@@ -2,11 +2,11 @@ from PySide6.QtWidgets import QLineEdit, QFileDialog, QWidget, QDialog, QDialogB
 import supriya_midi as midi
 
 class MMMDeviceDialog(QDialog):
-    def __init__(self, parent, device_info: dict):
+    def __init__(self, parent, device_info: dict, defaults: dict):
         super().__init__(parent)
 
         devices = []
-
+        devices.append("default")
         for device in device_info:
             devices.append(device)
         
@@ -26,6 +26,8 @@ class MMMDeviceDialog(QDialog):
 
         self.device_combo = QComboBox()
         self.device_combo.addItems(devices)
+        self.device_combo.setCurrentIndex(devices.index(defaults["in_device"]))
+
         device_layout.addWidget(self.device_combo)
 
         v_layout.addLayout(device_layout)
@@ -35,9 +37,10 @@ class MMMDeviceDialog(QDialog):
         block_list_text = QLabel("Block Size: ")
         block_layout.addWidget(block_list_text)
 
+        blocks = [str(pow(2, i+6)) for i in range(8)]
         self.block_combo = QComboBox()
-        self.block_combo.addItems([str(pow(2, i+6)) for i in range(8)])
-        self.block_combo.setCurrentIndex(1)
+        self.block_combo.addItems(blocks)
+        self.block_combo.setCurrentIndex(blocks.index(str(defaults["blocksize"])))
         block_layout.addWidget(self.block_combo)
 
         v_layout.addLayout(block_layout)
@@ -49,7 +52,7 @@ class MMMDeviceDialog(QDialog):
 
         self.midi_combo = QComboBox()
         self.midi_combo.addItems(midi.list_ports())
-
+        self.midi_combo.setCurrentIndex(defaults["midi_in"])
         midi_layout.addWidget(self.midi_combo)
 
         v_layout.addLayout(midi_layout)

@@ -110,10 +110,11 @@ This is an experimental feature and is subject to change. Some things that would
     * Block size selection : ✅
     * Midi device selection : ✅
     * Num channels selection : ❌ (Not sure if this should even be exposed)
-    * Remember selections : ❌
+    * Remember selections : ✅
 * Add resource folder so resource files can be bundled.
     * Linux : ✅
     * Mac : ??? Not sure if it will work the same way.
-* Add linux installation script.
-* Clean up spec files after export
-* Serialization (allow saving device setup?)
+* Add linux installation script. ✅
+* Clean up spec files after export. ✅
+* Serialization ❌✅ (partially, default settings do not save with export. This is doable.)
+* Stop supriya_midi ref counted error on exit.

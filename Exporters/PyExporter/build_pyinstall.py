@@ -22,6 +22,7 @@ def main():
         return
 
     sep = os.pathsep
+    df_path = str(Path(__file__).resolve().parent) + "/default_settings.json"
     ppath = str(Path(__file__).resolve().parent.parent.parent)
     path = path.removeprefix(ppath).removeprefix("/")
     if not resources == "":
@@ -49,6 +50,7 @@ def main():
                 "--clean",
                 f"--distpath={path}/dist",
                 f"--add-data={ppath}/{resources}{sep}{resources}",
+                f"--add-data={df_path}{sep}data",
                 f"--add-bin={paths["graph_path"]}{sep}bin",
                 f"--add-bin={paths["engine_path"]}{sep}bin",
                 tmp
@@ -59,10 +61,13 @@ def main():
                 "--onefile",
                 "--clean",
                 f"--distpath={path}/dist",
+                f"--add-data={df_path}{sep}data",
                 f"--add-bin={paths["graph_path"]}{sep}bin",
                 f"--add-bin={paths["engine_path"]}{sep}bin",
                 tmp
             ])
+
+        
         # Creates an installer script (required for projects that use resources)
         with open(ppath + "/" + path + "/dist/install.sh", "w", encoding="utf-8") as file:
             file.write(f"""
@@ -88,7 +93,7 @@ if command -v update-desktop-database &> /dev/null; then
     update-desktop-database "$TARGET_DIR"
 fi
             """)
-            
+
     elif sys.platform == "darwin":
         if not resources == "":
             PyInstaller.__main__.run([
@@ -97,6 +102,7 @@ fi
                             "--windowed",
                             "--paths=.pixi/envs/default/lib",
                             f"--add-data={ppath}/{resources}{sep}{resources}",
+                            f"--add-data={df_path}{sep}data",
                             f"--add-bin=.pixi/envs/default/lib/*.dylib{sep}.",
                             f"--distpath={path}/dist",
                             f"--add-bin={paths["graph_path"]}{sep}bin",
@@ -111,12 +117,15 @@ fi
                 "--paths=.pixi/envs/default/lib",
                 f"--add-bin=.pixi/envs/default/lib/*.dylib{sep}.",
                 f"--distpath={path}/dist",
+                f"--add-data={df_path}{sep}data",
                 f"--add-bin={paths["graph_path"]}{sep}bin",
                 f"--add-bin={paths["engine_path"]}{sep}bin",
                 tmp
             ])
-
+    
+    
     Path(tmp).unlink()
+    Path(ppath + "/" + paths["graph"] +".spec").unlink(missing_ok=True)
 
     pass
 

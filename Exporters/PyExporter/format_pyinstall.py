@@ -23,7 +23,7 @@ def main():
 
     Path(q3).mkdir(parents=True, exist_ok=True)
     Path(q3 + "/bin").mkdir(parents=True, exist_ok=True)
-
+    Path(q3 + "/data").mkdir(parents=True, exist_ok=True)
 
     if sys.argv[1]:
         default_graph = f"""
@@ -70,6 +70,8 @@ struct {q1}(Movable, Copyable):
 import multiprocessing
 from pathlib import Path
 import sys
+import json
+import os
 sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}")
 
 from Exporters.PyExporter.gui import MMMDeviceDialog
@@ -79,6 +81,20 @@ from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
 import PySide6.QtAsyncio as QtAsyncio
 
+def get_resource_path(relative_path):
+
+    if hasattr(sys, '_MEIPASS'):
+        base_path = sys._MEIPASS
+    else:
+        base_path = os.getcwd()
+    return base_path + relative_path
+
+if not hasattr(sys, '_MEIPASS'):
+    with open(get_resource_path("/{q3}/data/default_settings.json"), "r", encoding="utf-8") as file:
+        default_settings = json.load(file)
+else:
+    with open(get_resource_path("/data/default_settings.json"), "r", encoding="utf-8") as file:
+        default_settings = json.load(file)
 ###################### Imports go here ##########################
 
 from mmm_python import *
@@ -90,13 +106,7 @@ midi_task = None
 # Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
 mmm_audio = None
 main_window = QMainWindow()
-default_settings = {{
-    "midi_in": 1,
-    "in_device": "default",
-    "out_device": "default",
-    "blocksize": 128,
-    "osc_port": 5005
-}}
+
 
 def main():
     # Runs the on_startup function when the PySide6 app loads.
@@ -145,11 +155,12 @@ def midi_callback(msg, timestamp, data=None):
 # You can change the default settings by changing the default argument values for this function.
 def restart_audio(block_size = default_settings["blocksize"], in_device = default_settings["in_device"], out_device = default_settings["out_device"]):
     global mmm_audio
-    quick_build("{q3}")
+    
     if mmm_audio:
         mmm_audio.stop_process()
 
     if not hasattr(sys, '_MEIPASS'):
+        quick_build("{q3}")
         # These settings are only applied when the application is launched from VSCode. You can change them without effecting the exported executable.
         mmm_audio = MMMAudio(
         blocksize=block_size, 
@@ -165,14 +176,6 @@ def restart_audio(block_size = default_settings["blocksize"], in_device = defaul
         release=(get_resource_path("/bin/{split_engine}"), get_resource_path("/bin/{split_graph}")))
 
     return mmm_audio
-
-def get_resource_path(relative_path):
-
-    if hasattr(sys, '_MEIPASS'):
-        base_path = sys._MEIPASS
-    else:
-        base_path = os.getcwd()
-    return base_path + relative_path
 
 def add_menus():
     global main_window
@@ -191,15 +194,21 @@ def select_device_dialog():
     global mmm_audio
     devices = mmm_audio.py_get_audio_devices()
     out = []
-    dlg = MMMDeviceDialog(main_window, devices)
+    dlg = MMMDeviceDialog(main_window, devices, default_settings)
     if dlg.exec():
         dev, block, midi_dev = dlg.get_output()
+        midi_in = midi.MidiIn()
+        default_settings["midi_in"] = midi_in.get_ports().index(midi_dev)
+        default_settings["in_device"] = dev
+        default_settings["out_device"] = dev
+        default_settings["blocksize"] = block
         restart_audio(
             block_size=block,
             in_device=dev,
             out_device=dev
         )
-        
+        save_settings()
+        mmm_audio.start_audio()
     else:
         pass
 
@@ -218,6 +227,14 @@ async def midi_loop(port):
     except KeyboardInterrupt:
         print("Exiting.")
 
+def save_settings():
+    if not hasattr(sys, '_MEIPASS'):
+        with open(get_resource_path("/{q3}/data/default_settings.json"), "w", encoding="utf-8") as file:
+            json.dump(default_settings, file, indent=4)
+    else:
+        with open(get_resource_path("/data/default_settings.json"), "w", encoding="utf-8") as file:
+            json.dump(default_settings, file, indent=4)
+
 if __name__ == "__main__":
     multiprocessing.freeze_support()
     QtAsyncio.run(main(), keep_running=True)
@@ -234,7 +251,16 @@ if __name__ == "__main__":
         "package": q2
     }
 
-
+    with open(q3 + "/data/default_settings.json", "w", encoding="utf-8") as file:
+        file.write(f"""
+{{
+    "midi_in": 0,
+    "in_device": "default",
+    "out_device": "default",
+    "blocksize": 256,
+    "osc_port": 5005
+}}
+        """)
 
     with open(q3 + f"/{q1}.py", "w", encoding="utf-8") as file:
         file.write(code_content)
