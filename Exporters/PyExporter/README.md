@@ -118,4 +118,4 @@ This is an experimental feature and is subject to change. Some things that would
 * Add linux installation script. ✅
 * Clean up spec files after export. ✅
 * Serialization ❌✅ (partially, default settings do not save with export. This is doable.)
-* Stop supriya_midi ref counted error on exit. [high priority]
+* Stop supriya_midi memory leak on exit. ✅
