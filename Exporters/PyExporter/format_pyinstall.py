@@ -55,13 +55,13 @@ struct {q_graph_name}(Movable, Copyable):
         return MFloat[chans](0.0)
         """
 
-        with open(q_project_path + "/" + q_graph_name + ".mojo", "w", encoding="utf-8") as file:
-            file.write(default_graph)
+    with open(q_project_path + "/" + q_graph_name + ".mojo", "w", encoding="utf-8") as file:
+        file.write(default_graph)
 
-        with open(q_project_path + "/__init__.mojo" , "w", encoding="utf-8") as file:
-            file.write("")
-        
-        engine, graph = MMMAudio.compile(q_graph_name, q_package_name) # type: ignore 
+    with open(q_project_path + "/__init__.mojo" , "w", encoding="utf-8") as file:
+        file.write("")
+    
+    engine, graph = MMMAudio.compile(q_graph_name, q_package_name) # type: ignore 
 
 
     shutil.copy2(str(engine.__file__), q_project_path + "/bin")
