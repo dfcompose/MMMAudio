@@ -73,8 +73,8 @@ class BuildDialog(QDialog):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("MMMAudio: Device Settings")
-
-        self.resize(600, 150)
+        self.bins = []
+        self.resize(600, 200)
 
         container = QWidget()
         v_layout = QVBoxLayout()
@@ -116,7 +116,23 @@ class BuildDialog(QDialog):
 
         v_layout.addLayout(resource_layout)
 
+    
+        extra_bins_layout = QHBoxLayout()
         
+        extra_bins_text = QLabel("Path to extra binaries: ")
+        extra_bins_layout.addWidget(extra_bins_text)
+
+        self.extra_bins_line = QLineEdit()
+        
+        extra_bins_layout.addWidget(self.extra_bins_line)
+
+        self.extra_bins_button = QPushButton()
+        self.extra_bins_button.clicked.connect(self.extra_bins_push)
+        self.extra_bins_button.setText("Browse...")
+        extra_bins_layout.addWidget(self.extra_bins_button)
+
+        v_layout.addLayout(extra_bins_layout)
+    
 
         buttons = (QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttonBox = QDialogButtonBox(buttons)
@@ -138,5 +154,15 @@ class BuildDialog(QDialog):
             self.resource_line.setText(res_to)
             pass
     
+    def extra_bins_push(self):
+        bins_to = QFileDialog(self).getOpenFileNames()
+        self.bins = bins_to[0]
+        self.extra_bins_line.setText(", ".join(bins_to[0]))
+    
     def get_output(self):
-        return self.path_line.text(), self.resource_line.text()
+        formatted_bins = []
+        for bin in self.bins:
+            formatted_bins.append(
+                (bin, "bin")
+            )
+        return self.path_line.text(), self.resource_line.text(), formatted_bins

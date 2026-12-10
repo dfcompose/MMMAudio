@@ -2,31 +2,33 @@ from pathlib import Path
 from gui import BuildDialog
 from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
 import PyInstaller.__main__
+from PyInstaller.utils.hooks import collect_submodules, collect_dynamic_libs, collect_data_files
 import sys
 import os
 import json
 import shutil
 import time
 app = QApplication([])
-
+bins, datas, hiddens, excludes = [], [], [], []
 def main():
+    global bins, datas, hiddens
     # path = input("Path to source folder (the folder generated when creating a template): ")
     # resources = input("Path to folder holding resources (audio files, json files, etc): ")
-    
+
     dlg = BuildDialog()
     
     if dlg.exec():
-        path, resources = dlg.get_output()
-        
+        path, resources, extra_bins = dlg.get_output()
+        bins += extra_bins
     else:
         return
 
     sep = os.pathsep
-    df_path = str(Path(__file__).resolve().parent) + "/default_settings.json"
+    datas += [(str(Path(__file__).resolve().parent) + "/default_settings.json", "data")]
     ppath = str(Path(__file__).resolve().parent.parent.parent)
     path = path.removeprefix(ppath).removeprefix("/")
-    if not resources == "":
-        resources = resources.removeprefix(ppath).removeprefix("/")
+    
+
 
     with open(ppath + "/" + path + "/pyinstaller_paths.mmm", "r", encoding="utf-8") as file:
         paths = json.load(file)
@@ -34,38 +36,29 @@ def main():
     tmp = shutil.copy(paths["py_file"], ppath)
     
     if not resources == "":
+        datas += [resources + "*", "resources"]
+        resources = resources.removeprefix(ppath).removeprefix("/")
         shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources, dirs_exist_ok=True)
 
+    
+    
+    
     time.sleep(1)
+    
+    bins += [(paths["engine_path"], "bin"), (paths["graph_path"], "bin")]
 
-    eng_rel = Path(paths["engine_path"]).relative_to(ppath)
-    graph_rel = Path(paths["graph_path"]).relative_to(ppath)
+    spec_file = create_spec_file(paths["graph"], paths["py_file"])
+
+    with open(path + f"/{paths["graph"]}.spec", "w", encoding= "utf-8") as file:
+        file.write(spec_file)
 
     if sys.platform.startswith("linux"):
-
-        # Build with PyInstaller
-        if not resources == "":
-            PyInstaller.__main__.run([
-                "--onefile",
-                "--clean",
-                f"--distpath={path}/dist",
-                f"--add-data={ppath}/{resources}{sep}{resources}",
-                f"--add-data={df_path}{sep}data",
-                f"--add-bin={paths["graph_path"]}{sep}bin",
-                f"--add-bin={paths["engine_path"]}{sep}bin",
-                tmp
-            ])
-        else:
-            print("Without resources")
-            PyInstaller.__main__.run([
-                "--onefile",
-                "--clean",
-                f"--distpath={path}/dist",
-                f"--add-data={df_path}{sep}data",
-                f"--add-bin={paths["graph_path"]}{sep}bin",
-                f"--add-bin={paths["engine_path"]}{sep}bin",
-                tmp
-            ])
+ 
+        PyInstaller.__main__.run([
+            "--clean",
+            f"--distpath={path}/dist",
+            path + f"/{paths["graph"]}.spec"
+        ])
 
         
         # Creates an installer script (required for projects that use resources)
@@ -95,32 +88,12 @@ fi
             """)
 
     elif sys.platform == "darwin":
-        if not resources == "":
+        
             PyInstaller.__main__.run([
-                            "--onedir",
-                            "--clean",
-                            "--windowed",
-                            "--paths=.pixi/envs/default/lib",
-                            f"--add-data={ppath}/{resources}{sep}{resources}",
-                            f"--add-data={df_path}{sep}data",
-                            f"--add-bin=.pixi/envs/default/lib/*.dylib{sep}.",
-                            f"--distpath={path}/dist",
-                            f"--add-bin={paths["graph_path"]}{sep}bin",
-                            f"--add-bin={paths["engine_path"]}{sep}bin",
-                            tmp
-                        ])
-        else:
-            PyInstaller.__main__.run([
-                "--onedir",
                 "--clean",
                 "--windowed",
                 "--paths=.pixi/envs/default/lib",
-                f"--add-bin=.pixi/envs/default/lib/*.dylib{sep}.",
-                f"--distpath={path}/dist",
-                f"--add-data={df_path}{sep}data",
-                f"--add-bin={paths["graph_path"]}{sep}bin",
-                f"--add-bin={paths["engine_path"]}{sep}bin",
-                tmp
+                path + f"/{paths["graph"]}.spec"
             ])
     
     
@@ -128,6 +101,89 @@ fi
     Path(ppath + "/" + paths["graph"] +".spec").unlink(missing_ok=True)
 
     pass
+
+
+
+def create_spec_file(name, py_file_path):
+    global bins, datas, hiddens, excludes
+
+    if sys.platform == "darwin":
+        bins += [(".pixi/envs/default/lib/libportaudio.dylib", ".")]
+
+    spec_string = f"""
+binaries={bins}
+datas={datas}
+hiddenimports={hiddens}
+excludes={excludes}
+block_cipher = None
+
+a = Analysis(['{py_file_path}'],
+             pathex=[],
+             binaries=binaries,
+             datas=datas,
+             hiddenimports=hiddenimports,
+             hookspath=[],
+             hooksconfig={{}},
+             runtime_hooks=[],
+             excludes=excludes,
+             win_no_prefer_redirects=False,
+             win_private_assemblies=False,
+             cipher=block_cipher,
+             noarchive=False)
+pyz = PYZ(a.pure, a.zipped_data,
+             cipher=block_cipher)
+    """
+    if sys.platform.startswith("linux"):
+        spec_string += f"""# -*- mode: python ; coding: utf-8 -*-
+exe = EXE(pyz,
+    a.scripts,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    [],
+    name="{name}",
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=True,
+    disable_windowed_traceback=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None)
+        """
+        
+    elif sys.platform == "darwin":
+        spec_string += f"""
+exe = EXE(pyz,
+    a.scripts,
+    [],
+    exclude_binaries=True,
+    name='simple',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    console=True,
+    disable_windowed_traceback=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None)
+
+coll = COLLECT(exe,
+        a.binaries,
+        a.zipfiles,
+        a.datas,
+        strip=False,
+        upx=True,
+        upx_exclude=[],
+        name='simple')
+        """
+        
+    return spec_string
+
 
 if __name__ == "__main__":
     main()
