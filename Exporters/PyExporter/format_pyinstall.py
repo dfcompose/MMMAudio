@@ -1,6 +1,9 @@
 from pathlib import Path
 import shutil
 import sys
+from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
+from gui import FormatDialog
+app = QApplication([])
 
 # Adds the parent directory of the current file to Python's search path
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
@@ -8,17 +11,25 @@ from mmm_python import *
 
 def main():
     new_struct = sys.argv[1] == "True"
-    q_graph_name = input("Graph Name: ")
-    if not new_struct: 
-        q_package_name = input("Package Name: ")
-    q_project_path = input("Project path: ")
-    if not q_project_path:
-        q_project_path = "NewTemplate"
+    
+    dlg = FormatDialog()
+    
+    if dlg.exec():
+        q_graph_name, q_package_name, q_project_path, q_template = dlg.get_output()
+    else:
+        return
+    
+    # q_graph_name = input("Graph Name: ")
+    # if not new_struct: 
+    #     q_package_name = input("Package Name: ")
+    # q_project_path = input("Project path: ")
+    # if not q_project_path:
+    #     q_project_path = "NewTemplate"
 
-    if new_struct:
-        q_package_name = q_project_path.replace("/", ".")
+    # if new_struct:
+    #     q_package_name = q_project_path.replace("/", ".")
         
-    q_template = input("Path to template to use (defaults to a PySide6 template if None): ")
+    # q_template = input("Path to template to use (defaults to a PySide6 template if None): ")
     
     
 
@@ -62,10 +73,8 @@ struct {q_graph_name}(Movable, Copyable):
     split_graph = graph.split("/")
     split_graph = split_graph[-1]
 
-    if not q_template:
-        q_template = f"{Path(__file__).resolve().parent}/templates/PySide6"
-    else:
-        q_template = f"{Path(__file__).resolve().parent.parent.parent}/" + q_template
+   
+    q_template = f"{Path(__file__).resolve().parent}/templates/" + q_template
 
     with open(f"{q_template}/content.txt", "r", encoding="utf-8") as file:
         content = file.read().format(q_graph_name=q_graph_name, q_package_name=q_package_name, q_project_path=q_project_path)

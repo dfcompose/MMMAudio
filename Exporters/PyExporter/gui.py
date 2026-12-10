@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import QLineEdit, QFileDialog, QWidget, QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayout, QComboBox, QLabel, QPushButton
 import supriya_midi as midi
+from pathlib import Path
 
 class MMMDeviceDialog(QDialog):
     def __init__(self, parent, device_info: dict | None, defaults: dict):
@@ -182,3 +183,126 @@ class BuildDialog(QDialog):
             return self.path_line.text()
         
         return self.path_line.text(), self.resource_line.text(), formatted_bins
+    
+class FormatDialog(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("MMMAudio: PyInstaller Create from Template")
+        self.resize(600, 200)
+        
+        v_layout = QVBoxLayout()
+        
+        graph_layout = QHBoxLayout()
+        
+        graph_text = QLabel("Graph Name: ")
+        graph_layout.addWidget(graph_text)
+
+        self.graph_line = QLineEdit()
+
+        graph_layout.addWidget(self.graph_line)
+
+        self.graph_button = QPushButton()
+        self.graph_button.clicked.connect(self.graph_push)
+        self.graph_button.setText("Browse...")
+
+        graph_layout.addWidget(self.graph_button)
+
+        v_layout.addLayout(graph_layout)
+        
+        
+        package_layout = QHBoxLayout()
+                
+        package_text = QLabel("Package Name: ")
+        package_layout.addWidget(package_text)
+
+        self.package_line = QLineEdit()
+
+        package_layout.addWidget(self.package_line)
+
+        self.package_button = QPushButton()
+        self.package_button.clicked.connect(self.package_push)
+        self.package_button.setText("Browse...")
+
+        package_layout.addWidget(self.package_button)
+
+        v_layout.addLayout(package_layout)
+        
+        
+        template_layout = QHBoxLayout()
+                        
+        template_text = QLabel("Choose Template (PySide6 by Default): ")
+        template_layout.addWidget(template_text)
+
+        self.template_line = QLineEdit()
+
+        template_layout.addWidget(self.template_line)
+
+        self.template_button = QPushButton()
+        self.template_button.clicked.connect(self.template_push)
+        self.template_button.setText("Browse...")
+        template_layout.addWidget(self.template_button)
+
+        v_layout.addLayout(template_layout)
+                
+        project_path_layout = QHBoxLayout()
+                                
+        project_path_text = QLabel("Directory to create project in: ")
+        project_path_layout.addWidget(project_path_text)
+
+        self.project_path_line = QLineEdit()
+
+        project_path_layout.addWidget(self.project_path_line)
+
+        self.project_path_button = QPushButton()
+        self.project_path_button.clicked.connect(self.project_path_push)
+        self.project_path_button.setText("Browse...")
+        project_path_layout.addWidget(self.project_path_button)
+
+        v_layout.addLayout(project_path_layout)
+                
+        self.setLayout(v_layout)
+    
+    def graph_push(self):
+        path_to_graph, b = QFileDialog(self).getOpenFileName()
+        
+        ppath = str(Path(__file__).resolve().parent.parent.parent)
+        graph_dir = str(Path(path_to_graph).resolve().parent)
+        
+        package_dir = graph_dir.lstrip(ppath)
+        
+        
+        path_to_graph = path_to_graph.split("/")[-1]
+        path_to_graph = path_to_graph.split(".")[0]
+        
+        self.graph_line.setText(path_to_graph)
+        self.package_line.setText(package_dir.replace("/", "."))
+        
+        
+    
+    def package_push(self):
+        pass
+    
+    def template_push(self):
+        temp_dir = QFileDialog().getExistingDirectory()
+        
+        if temp_dir == "":
+            self.template_line.setText("PySide6")
+        
+    
+    def project_path_push(self):
+        proj_dir = QFileDialog().getExistingDirectory()
+        
+        self.project_path_line.setText(proj_dir)
+    
+    def get_output(self):
+        
+        if self.template_line.text() == "":
+            self.template_line.setText("PySide6")
+        
+        
+        if self.project_path_line.text() == "":
+            raise ValueError("No project directory selected")
+            
+        return self.graph_line.text(), self.package_line.text(), self.project_path_line.text(), self.template_line.text()
+        
+        
