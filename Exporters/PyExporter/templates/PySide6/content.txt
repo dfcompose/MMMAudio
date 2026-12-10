@@ -1,18 +1,13 @@
+###################### Imports go here ##########################
+
 from Exporters.PyExporter.gui import MMMDeviceDialog
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
 import PySide6.QtAsyncio as QtAsyncio
 
-
-###################### Imports go here ##########################
-
-from mmm_python import *
-import supriya_midi as midi
-
 ###################### Your Application ##########################
 app = QApplication([])
-async_queue = asyncio.Queue()
 midi_task = None
 # Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
 mmm_instance : MMMAudio
@@ -24,7 +19,7 @@ def main():
     QTimer.singleShot(0, on_startup)
     app.aboutToQuit.connect(on_exit)
     add_menus()
-    main_window.setWindowTitle("{q1}")
+    main_window.setWindowTitle("{q_graph_name}")
     main_window.resize(600, 100) # Your window can be resized here
 
     content = QWidget() # Add GUI to content, not main_window itself.
@@ -63,31 +58,6 @@ def midi_callback(msg, timestamp, data=None):
 
 
 ############# WARNING: Modifying any of the code below is likely to break your export. Proceed with caution #############################
-
-# You can change the default settings by changing the default argument values for this function.
-def restart_audio(block_size = default_settings["blocksize"], in_device = default_settings["in_device"], out_device = default_settings["out_device"]):
-    global mmm_instance
-    
-    if mmm_instance:
-        mmm_instance.stop_process()
-
-    if not hasattr(sys, '_MEIPASS'):
-        quick_build("{q3}")
-        # These settings are only applied when the application is launched from VSCode. You can change them without effecting the exported executable.
-        mmm_instance = MMMAudio(
-        blocksize=block_size, 
-        in_device=in_device, 
-        out_device=out_device, 
-        release=(get_resource_path("/{q3}/bin/{split_engine}"), get_resource_path("/{q3}/bin/{split_graph}")))
-    else:
-        # These should never be changed.
-        mmm_instance = MMMAudio(
-        blocksize=block_size, 
-        in_device=in_device, 
-        out_device=out_device, 
-        release=(get_resource_path("/bin/{split_engine}"), get_resource_path("/bin/{split_graph}")))
-
-    return mmm_instance
 
 def add_menus():
     global main_window
@@ -128,38 +98,13 @@ def select_device_dialog():
     else:
         pass
 
-async def update_midi():
-    global async_queue
-    await async_queue.put(default_settings["midi_in"])
-
-async def midi_loop(port, queue):
-    from mmm_python.OSCServer import OSCServer
-
-    osc_server = OSCServer("0.0.0.0", default_settings["osc_port"], osc_callback)
-
-    in_port = midi.MidiIn()
-    in_port.open_port(port)
-    in_port.set_callback(midi_callback)
-
-    try:
-        while True:
-            new_port = await queue.get()
-            
-            if new_port:
-                in_port.close_port()
-                in_port.open_port(new_port)
-    except KeyboardInterrupt:
-        print("Exiting.")
-
 def save_settings():
     if not hasattr(sys, '_MEIPASS'):
-        with open(get_resource_path("/{q3}/data/default_settings.json"), "w", encoding="utf-8") as file:
+        with open(get_resource_path("/{q_project_path}/data/default_settings.json"), "w", encoding="utf-8") as file:
             json.dump(default_settings, file, indent=4)
     else:
         with open(get_resource_path("/data/default_settings.json"), "w", encoding="utf-8") as file:
             json.dump(default_settings, file, indent=4)
 
-if __name__ == "__main__":
-    multiprocessing.freeze_support()
-    QtAsyncio.run(main(), keep_running=True)
+
 
