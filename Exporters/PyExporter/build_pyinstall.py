@@ -2,7 +2,7 @@ from pathlib import Path
 from gui import BuildDialog
 from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
 import PyInstaller.__main__
-from PyInstaller.utils.hooks import collect_submodules, collect_dynamic_libs, collect_data_files
+# from PyInstaller.utils.hooks import collect_submodules, collect_dynamic_libs, collect_data_files
 import sys
 import os
 import json

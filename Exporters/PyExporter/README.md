@@ -104,8 +104,8 @@ GUIs created with the PyInstaller export aren't usable with the other exporters 
 
 This is an experimental feature and is subject to change. Some things that would make the process better:
 
-* Decrease size of Mac export
-* Stop Mac export from rebuilding matplotlib font cache on every startup
+* Decrease size of Mac export [High priority]
+* Stop Mac export from rebuilding matplotlib font cache on every startup [Medium priority]
 * Add a menu bar that allows for the MMMAudio instance's settings to be changed (ie. in/out device, block size, number of inputs/outputs, etc.)
     * Audio device selection : ✅
     * Block size selection : ✅
