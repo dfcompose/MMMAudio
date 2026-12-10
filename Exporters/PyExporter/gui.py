@@ -7,8 +7,9 @@ class MMMDeviceDialog(QDialog):
 
         devices = []
         devices.append("default")
-        for device in device_info:
-            devices.append(device)
+        if device_info:
+            for device in device_info:
+                devices.append(device)
         
         self.dev_info = device_info
         self.setWindowTitle("MMMAudio: Device Settings")

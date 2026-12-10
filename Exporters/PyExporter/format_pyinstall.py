@@ -7,16 +7,16 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from mmm_python import *
 
 def main():
-    sys.argv[1] = sys.argv[1] == "True"
+    new_struct = sys.argv[1] == "True"
     q1 = input("Graph Name: ")
-    if not sys.argv[1]: 
+    if not new_struct: 
         q2 = input("Package Name: ")
     q3 = input("Project path: ")
     # q4 = input("Would you like to use the default PySide6 GUI template? (you will have to create your own GUI and async handling if no): Y/n")
     if not q3:
         q3 = "NewTemplate"
 
-    if sys.argv[1]:
+    if new_struct:
         q2 = q3.replace("/", ".")
         
 
@@ -47,13 +47,13 @@ struct {q1}(Movable, Copyable):
         with open(q3 + "/__init__.mojo" , "w", encoding="utf-8") as file:
             file.write("")
 
-    engine, graph = MMMAudio.compile(q1, q2)
+    engine, graph = MMMAudio.compile(q1, q2) # type: ignore 
 
 
-    shutil.copy2(engine.__file__, q3 + "/bin")
+    shutil.copy2(str(engine.__file__), q3 + "/bin")
     shutil.copy2(graph, q3 + "/bin")
 
-    split_engine = engine.__file__.split("/")
+    split_engine = str(engine.__file__).split("/")
     split_engine = split_engine[-1]
 
     split_graph = graph.split("/")
@@ -154,7 +154,7 @@ def with_new_struct():
             return MFloat[chans](0.0)
     """
 
-    with open(q3 + q1 + ".mojo", "w", enconding="utf-8") as file:
+    with open(q3 + q1 + ".mojo", "w", enconding="utf-8") as file: # type: ignore
         file.write(default_graph)
 
   
