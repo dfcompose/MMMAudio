@@ -184,7 +184,8 @@ async def midi_loop(port, queue):
         "graph_path": str(Path(__file__).resolve().parent.parent.parent) + f"/{q_project_path}/bin/" + split_graph,
         "graph_filename": split_graph,
         "graph": q_graph_name,
-        "package": q_package_name
+        "package": q_package_name,
+        "template": q_template
     }
 
     with open(q_project_path + "/data/default_settings.json", "w", encoding="utf-8") as file:

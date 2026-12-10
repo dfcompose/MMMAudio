@@ -2,14 +2,14 @@ from pathlib import Path
 from gui import BuildDialog
 from PySide6.QtWidgets import QApplication, QWidget, QDialog, QVBoxLayout, QCheckBox, QMainWindow
 import PyInstaller.__main__
-# from PyInstaller.utils.hooks import collect_submodules, collect_dynamic_libs, collect_data_files
+from PyInstaller.utils.hooks import collect_submodules, collect_dynamic_libs, collect_data_files
 import sys
 import os
 import json
 import shutil
 import time
 app = QApplication([])
-bins, datas, hiddens, excludes = [], [], [], []
+bins, datas, hiddenimports, excludes = [], [], [], []
 def main():
     global bins, datas, hiddens
     # path = input("Path to source folder (the folder generated when creating a template): ")
@@ -45,7 +45,11 @@ def main():
         shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources, dirs_exist_ok=True)
 
     
+    with open(f"{paths["template"]}/additional_commands.json", "r", encoding="utf-8") as file:
+        template_additions = json.load(file)
     
+    for command in template_additions["additional commands"]:
+        exec(command)
     
     time.sleep(1)
     
