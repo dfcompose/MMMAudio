@@ -10,9 +10,9 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from mmm_python import *
 
 def main():
-    new_struct = sys.argv[1] == "True"
+    existing_struct = sys.argv[1] == "True"
     
-    dlg = FormatDialog()
+    dlg = FormatDialog(existing_struct)
     
     if dlg.exec():
         q_graph_name, q_package_name, q_project_path, q_template = dlg.get_output()
@@ -20,13 +20,13 @@ def main():
         return
     
     # q_graph_name = input("Graph Name: ")
-    # if not new_struct: 
+    # if not existing_struct: 
     #     q_package_name = input("Package Name: ")
     # q_project_path = input("Project path: ")
     # if not q_project_path:
     #     q_project_path = "NewTemplate"
 
-    # if new_struct:
+    # if existing_struct:
     #     q_package_name = q_project_path.replace("/", ".")
         
     # q_template = input("Path to template to use (defaults to a PySide6 template if None): ")
@@ -39,7 +39,7 @@ def main():
 
     
 
-    if sys.argv[1]:
+    if not existing_struct:
         default_graph = f"""
 from mmm_audio import *
 
@@ -60,8 +60,8 @@ struct {q_graph_name}(Movable, Copyable):
 
         with open(q_project_path + "/__init__.mojo" , "w", encoding="utf-8") as file:
             file.write("")
-
-    engine, graph = MMMAudio.compile(q_graph_name, q_package_name) # type: ignore 
+        
+        engine, graph = MMMAudio.compile(q_graph_name, q_package_name) # type: ignore 
 
 
     shutil.copy2(str(engine.__file__), q_project_path + "/bin")
@@ -117,11 +117,11 @@ async_queue = asyncio.Queue()
 from mmm_python import *
 import supriya_midi as midi
 
-#############################################################################################################################################
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 {content}
 
-############# WARNING: Modifying any of the code below is likely to break your export. Proceed with caution #############################
+# ~~~~~~~~~~~~~~~ WARNING: Modifying any of the code below is likely to break your export. Proceed with caution ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # You can change the default settings by changing the default argument values for this function.
 def restart_audio(block_size = default_settings["blocksize"], in_device = default_settings["in_device"], out_device = default_settings["out_device"]):

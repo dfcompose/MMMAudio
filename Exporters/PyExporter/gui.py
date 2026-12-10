@@ -185,11 +185,14 @@ class BuildDialog(QDialog):
         return self.path_line.text(), self.resource_line.text(), formatted_bins
     
 class FormatDialog(QDialog):
-    def __init__(self):
+    def __init__(self, existing: bool):
         super().__init__()
-        self.setWindowTitle("MMMAudio: PyInstaller Create from Template")
+        if existing:
+            self.setWindowTitle("MMMAudio: PyInstaller Create Template from Existing Graph")
+        else:
+            self.setWindowTitle("MMMAudio: PyInstaller Create Template and New Graph")
         self.resize(600, 200)
-        
+        self.path_to_graph = ""
         v_layout = QVBoxLayout()
         
         graph_layout = QHBoxLayout()
@@ -201,17 +204,18 @@ class FormatDialog(QDialog):
 
         graph_layout.addWidget(self.graph_line)
 
-        self.graph_button = QPushButton()
-        self.graph_button.clicked.connect(self.graph_push)
-        self.graph_button.setText("Browse...")
+        if existing:
+            self.graph_button = QPushButton()
+            self.graph_button.clicked.connect(self.graph_push)
+            self.graph_button.setText("Browse...")
 
-        graph_layout.addWidget(self.graph_button)
+            graph_layout.addWidget(self.graph_button)
 
         v_layout.addLayout(graph_layout)
         
         
         package_layout = QHBoxLayout()
-                
+        
         package_text = QLabel("Package Name: ")
         package_layout.addWidget(package_text)
 
@@ -225,7 +229,8 @@ class FormatDialog(QDialog):
 
         package_layout.addWidget(self.package_button)
 
-        v_layout.addLayout(package_layout)
+        if existing:
+            v_layout.addLayout(package_layout)
         
         
         template_layout = QHBoxLayout()
@@ -259,16 +264,21 @@ class FormatDialog(QDialog):
         project_path_layout.addWidget(self.project_path_button)
 
         v_layout.addLayout(project_path_layout)
-                
+        
+        buttons = (QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttonBox = QDialogButtonBox(buttons)
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+        v_layout.addWidget(self.buttonBox)
         self.setLayout(v_layout)
     
     def graph_push(self):
         path_to_graph, b = QFileDialog(self).getOpenFileName()
-        
-        ppath = str(Path(__file__).resolve().parent.parent.parent)
+        self.path_to_graph = path_to_graph
+        ppath = str(Path(__file__).resolve().parent.parent.parent) + "/"
         graph_dir = str(Path(path_to_graph).resolve().parent)
-        
-        package_dir = graph_dir.lstrip(ppath)
+        print(ppath)
+        package_dir = graph_dir.removeprefix(ppath)
         
         
         path_to_graph = path_to_graph.split("/")[-1]
@@ -283,25 +293,44 @@ class FormatDialog(QDialog):
         pass
     
     def template_push(self):
-        temp_dir = QFileDialog().getExistingDirectory()
+        temp_dir = QFileDialog.getExistingDirectory(
+    self,
+    "Select Template Directory",
+    str(Path(__file__).resolve().parent) + "/templates"   # Starting path
+)
         
         if temp_dir == "":
             self.template_line.setText("PySide6")
+        else:
+            self.template_line.setText(temp_dir.split("/")[-1])
         
     
     def project_path_push(self):
-        proj_dir = QFileDialog().getExistingDirectory()
-        
-        self.project_path_line.setText(proj_dir)
+        proj_dir = QFileDialog.getExistingDirectory(
+                self,
+                "Select Project Directory",
+                str(Path(__file__).resolve().parent.parent.parent)
+                )
+        ppath = str(Path(__file__).resolve().parent.parent.parent) + "/"
+        self.project_path_line.setText(proj_dir.removeprefix(ppath))
     
     def get_output(self):
         
         if self.template_line.text() == "":
             self.template_line.setText("PySide6")
-        
-        
+            
         if self.project_path_line.text() == "":
             raise ValueError("No project directory selected")
+        
+        if self.package_line.text() == "":
+            ppath = str(Path(__file__).resolve().parent.parent.parent) + "/"
+            graph_dir = self.project_path_line.text()
+            
+            self.package_line.setText(graph_dir.removeprefix(ppath).replace("/", "."))
+            
+            
+        
+        
             
         return self.graph_line.text(), self.package_line.text(), self.project_path_line.text(), self.template_line.text()
         
