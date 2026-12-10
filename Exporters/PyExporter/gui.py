@@ -2,7 +2,7 @@ from PySide6.QtWidgets import QLineEdit, QFileDialog, QWidget, QDialog, QDialogB
 import supriya_midi as midi
 
 class MMMDeviceDialog(QDialog):
-    def __init__(self, parent, device_info: dict, defaults: dict):
+    def __init__(self, parent, device_info: dict | None, defaults: dict):
         super().__init__(parent)
 
         devices = []

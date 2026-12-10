@@ -5,7 +5,7 @@ Builds an executable using PyInstaller that can be run on another computer with 
 
 ## How to build
 
-PyExporter inclues four VSCode tasks that automate and format a project to be exported using PyInstaller. (You can run a VSCode task by pressing ctrl/cmd+shift+p -> Task: Run Task -> MMMAudio: ...): 
+PyExporter inclues five VSCode tasks that automate and format a project to be exported using PyInstaller. (You can run a VSCode task by pressing ctrl/cmd+shift+p -> Task: Run Task -> MMMAudio: ...): 
 
 * MMMAudio: (PyInstaller) Create Template [Existing Graph]
 * MMMAudio: (PyInstaller) Create Template [Generate New Graph]

@@ -15,7 +15,7 @@ def main():
     # path = input("Path to source folder (the folder generated when creating a template): ")
     # resources = input("Path to folder holding resources (audio files, json files, etc): ")
 
-    if sys.argv[1]:
+    if sys.argv[1] == "True":
         rebuild_from_spec()
         return
 
