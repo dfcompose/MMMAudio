@@ -15,6 +15,10 @@ def main():
     # path = input("Path to source folder (the folder generated when creating a template): ")
     # resources = input("Path to folder holding resources (audio files, json files, etc): ")
 
+    if sys.argv[1]:
+        rebuild_from_spec()
+        return
+
     dlg = BuildDialog()
     
     if dlg.exec():
@@ -98,7 +102,7 @@ fi
     
     
     Path(tmp).unlink()
-    Path(ppath + "/" + paths["graph"] +".spec").unlink(missing_ok=True)
+    # Path(ppath + "/" + paths["graph"] +".spec").unlink(missing_ok=True)
 
     pass
 
@@ -184,6 +188,71 @@ coll = COLLECT(exe,
         
     return spec_string
 
+
+def rebuild_from_spec():
+    
+    
+    dlg = BuildDialog(True)
+    
+    if dlg.exec():
+            path, resources, extra_bins = dlg.get_output(True)
+    else:
+        return
+    
+    ppath = str(Path(__file__).resolve().parent.parent.parent)
+    path = path.removeprefix(ppath).removeprefix("/")
+    
+    with open(ppath + "/" + path + "/pyinstaller_paths.mmm", "r", encoding="utf-8") as file:
+            paths = json.load(file)
+    
+    tmp = shutil.copy(paths["py_file"], ppath)
+    
+    if sys.platform.startswith("linux"):
+     
+            PyInstaller.__main__.run([
+                "--clean",
+                f"--distpath={path}/dist",
+                path + f"/{paths["graph"]}.spec"
+            ])
+    
+            
+            # Creates an installer script (required for projects that use resources)
+            with open(ppath + "/" + path + "/dist/install.sh", "w", encoding="utf-8") as file:
+                file.write(f"""
+    #!/bin/bash
+    
+    FILENAME={paths["graph"]}
+    TARGET_DIR="$HOME/.local/share/applications"
+    TARGET_FILE="$TARGET_DIR/$FILENAME.desktop"
+    
+    mkdir -p "$TARGET_DIR"
+    
+    cat << EOF > "$TARGET_FILE"
+    [Desktop Entry]
+    Type=Application
+    Name={paths["graph"]}
+    Exec=$PWD/MidiKeyboard
+    Path=$PWD
+    EOF
+    
+    chmod +x "$TARGET_FILE"
+    
+    if command -v update-desktop-database &> /dev/null; then
+        update-desktop-database "$TARGET_DIR"
+    fi
+                """)
+    
+    elif sys.platform == "darwin":
+        
+            PyInstaller.__main__.run([
+                "--clean",
+                "--windowed",
+                "--paths=.pixi/envs/default/lib",
+                path + f"/{paths["graph"]}.spec"
+            ])
+    
+    Path(tmp).unlink()
+    pass
 
 if __name__ == "__main__":
     main()

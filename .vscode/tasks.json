@@ -56,6 +56,16 @@
             "problemMatcher": []
         },
         {
+            "label": "MMMAudio: (PyInstaller) Re-create Executable from Spec File",
+            "type": "shell",
+            "command": "pixi",
+            "args": [
+                "run",
+                "rebuild_executable"
+            ],
+            "problemMatcher": []
+        },
+        {
             "label": "MMMAudio: (PyInstaller) Rebuild Binaries",
             "type": "shell",
             "command": "pixi",

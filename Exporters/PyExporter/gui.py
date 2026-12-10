@@ -64,17 +64,21 @@ class MMMDeviceDialog(QDialog):
         v_layout.addWidget(self.buttonBox)
         self.setLayout(v_layout)
 
-    def get_output(self) -> list:
+    def get_output(self):
         return self.device_combo.currentText(), int(self.block_combo.currentText()), self.midi_combo.currentText()
 
     
 class BuildDialog(QDialog):
 
-    def __init__(self):
+    def __init__(self, rebuild = False):
         super().__init__()
-        self.setWindowTitle("MMMAudio: Device Settings")
+        self.setWindowTitle("MMMAudio: PyInstaller Export")
         self.bins = []
-        self.resize(600, 200)
+        
+        if rebuild:
+            self.resize(600, 100)
+        else:
+            self.resize(600, 200)
 
         container = QWidget()
         v_layout = QVBoxLayout()
@@ -97,7 +101,14 @@ class BuildDialog(QDialog):
 
         v_layout.addLayout(path_layout)
 
-
+        if rebuild:
+            buttons = (QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+            self.buttonBox = QDialogButtonBox(buttons)
+            self.buttonBox.accepted.connect(self.accept)
+            self.buttonBox.rejected.connect(self.reject)
+            v_layout.addWidget(self.buttonBox)
+            self.setLayout(v_layout)
+            return
 
 
         resource_layout = QHBoxLayout()
@@ -159,10 +170,14 @@ class BuildDialog(QDialog):
         self.bins = bins_to[0]
         self.extra_bins_line.setText(", ".join(bins_to[0]))
     
-    def get_output(self):
+    def get_output(self, rebuild = False):
         formatted_bins = []
         for bin in self.bins:
             formatted_bins.append(
                 (bin, "bin")
             )
+        
+        if rebuild:
+            return self.path_line.text()
+        
         return self.path_line.text(), self.resource_line.text(), formatted_bins
