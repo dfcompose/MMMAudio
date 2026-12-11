@@ -11,7 +11,7 @@ import time
 app = QApplication([])
 bins, datas, hiddenimports, excludes = [], [], [], []
 def main():
-    global bins, datas, hiddens
+    global bins, datas, hiddenimports
     # path = input("Path to source folder (the folder generated when creating a template): ")
     # resources = input("Path to folder holding resources (audio files, json files, etc): ")
 
@@ -113,7 +113,7 @@ fi
 
 
 def create_spec_file(name, py_file_path):
-    global bins, datas, hiddens, excludes
+    global bins, datas, hiddenimports, excludes
 
     if sys.platform == "darwin":
         bins += [(".pixi/envs/default/lib/libportaudio.dylib", ".")]
@@ -121,7 +121,7 @@ def create_spec_file(name, py_file_path):
     spec_string = f"""
 binaries={bins}
 datas={datas}
-hiddenimports={hiddens}
+hiddenimports={hiddenimports}
 excludes={excludes}
 block_cipher = None
 
