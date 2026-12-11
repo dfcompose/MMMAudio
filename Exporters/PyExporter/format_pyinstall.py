@@ -18,20 +18,6 @@ def main():
         q_graph_name, q_package_name, q_project_path, q_template = dlg.get_output()
     else:
         return
-    
-    # q_graph_name = input("Graph Name: ")
-    # if not existing_struct: 
-    #     q_package_name = input("Package Name: ")
-    # q_project_path = input("Project path: ")
-    # if not q_project_path:
-    #     q_project_path = "NewTemplate"
-
-    # if existing_struct:
-    #     q_package_name = q_project_path.replace("/", ".")
-        
-    # q_template = input("Path to template to use (defaults to a PySide6 template if None): ")
-    
-    
 
     Path(q_project_path).mkdir(parents=True, exist_ok=True)
     Path(q_project_path + "/bin").mkdir(parents=True, exist_ok=True)
@@ -96,6 +82,12 @@ import sys
 import json
 import os
 import asyncio
+
+if sys.platform == "darwin":
+    cache_dir = f"{{Path.home()}}/Library/Caches/{q_graph_name}/matplotlib"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    os.environ["MPLCONFIGDIR"] = str(cache_dir) 
+
 sys.path.insert(0, "{str(Path(__file__).resolve().parent.parent.parent)}")
 def get_resource_path(relative_path):
 
