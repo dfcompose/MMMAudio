@@ -64,8 +64,6 @@ def add_menus():
 
     menu = main_window.menuBar()
 
-    menu.addMenu("&File")
-
     mmm_instance_menu = menu.addMenu("&MMMAudio")
     devices_button = QAction("Select Device", main_window)
     devices_button.triggered.connect(select_device_dialog)
