@@ -37,7 +37,8 @@ def main():
     Path(q_project_path + "/bin").mkdir(parents=True, exist_ok=True)
     Path(q_project_path + "/data").mkdir(parents=True, exist_ok=True)
 
-    
+    with open(q_project_path + "/extra_modules.mmm", "w", encoding="utf-8") as file:
+        file.write("{{'modules': []}}")
 
     if not existing_struct:
         default_graph = f"""

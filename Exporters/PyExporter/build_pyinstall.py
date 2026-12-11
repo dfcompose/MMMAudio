@@ -28,7 +28,7 @@ def main():
     else:
         return
 
-    sep = os.pathsep
+   
     datas += [(str(Path(__file__).resolve().parent) + "/default_settings.json", "data")]
     ppath = str(Path(__file__).resolve().parent.parent.parent)
     path = path.removeprefix(ppath).removeprefix("/")
@@ -61,6 +61,12 @@ def main():
     with open(path + f"/{paths["graph"]}.spec", "w", encoding= "utf-8") as file:
         file.write(spec_file)
 
+    with open(path + "/extra_modules.mmm", encoding="utf-8") as file:
+        extra_modules = json.load(file)
+        
+        for module in extra_modules["modules"]:
+            hiddenimports += collect_submodules(module)
+
     if sys.platform.startswith("linux"):
  
         PyInstaller.__main__.run([
@@ -69,6 +75,7 @@ def main():
             path + f"/{paths["graph"]}.spec"
         ])
 
+        
         
         # Creates an installer script (required for projects that use resources)
         with open(ppath + "/" + path + "/dist/install.sh", "w", encoding="utf-8") as file:
