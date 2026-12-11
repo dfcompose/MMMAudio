@@ -10,8 +10,9 @@ import shutil
 import time
 app = QApplication([])
 bins, datas, hiddenimports, excludes = [], [], [], []
+ppath = None
 def main():
-    global bins, datas, hiddenimports
+    global bins, datas, hiddenimports, ppath
     # path = input("Path to source folder (the folder generated when creating a template): ")
     # resources = input("Path to folder holding resources (audio files, json files, etc): ")
 
@@ -44,8 +45,8 @@ def main():
         resources = resources.removeprefix(ppath).removeprefix("/")
         shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources, dirs_exist_ok=True)
 
-    
-    with open(f"{Path(__file__).resolve().parent}/templates/{paths["template"]}/additional_commands.json", "r", encoding="utf-8") as file:
+    print(paths["template"])
+    with open(f"{paths["template"]}/additional_commands.json", "r", encoding="utf-8") as file:
         template_additions = json.load(file)
     
     for command in template_additions["additional commands"]:
@@ -99,6 +100,7 @@ fi
         
             PyInstaller.__main__.run([
                 "--clean",
+                f"--distpath={path}/dist",
                 path + f"/{paths["graph"]}.spec"
             ])
     
@@ -111,10 +113,18 @@ fi
 
 
 def create_spec_file(name, py_file_path):
-    global bins, datas, hiddenimports, excludes
+    global bins, datas, hiddenimports, excludes, ppath
 
     if sys.platform == "darwin":
-        bins += [(".pixi/envs/default/lib/libportaudio.dylib", ".")]
+        bins += [(f"{ppath}/.pixi/envs/default/lib/libportaudio.dylib", ".")]
+        hiddenimports += collect_submodules('numpy')
+        hiddenimports += collect_submodules('pythonosc')
+        hiddenimports += collect_submodules('hid')
+        hiddenimports += collect_submodules('pyautogui')
+        hiddenimports +=collect_submodules('mmm_python')
+        hiddenimports += ['matplotlib.backends.backend_qtagg']
+
+
 
     spec_string = f"""
 binaries={bins}
@@ -124,7 +134,7 @@ excludes={excludes}
 block_cipher = None
 
 a = Analysis(['{py_file_path}'],
-             pathex=[],
+             pathex=[".pixi/envs/default/lib/"],
              binaries=binaries,
              datas=datas,
              hiddenimports=hiddenimports,
@@ -167,7 +177,7 @@ exe = EXE(pyz,
     a.scripts,
     [],
     exclude_binaries=True,
-    name='simple',
+    name='{name}',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -186,6 +196,16 @@ coll = COLLECT(exe,
         upx=True,
         upx_exclude=[],
         name='simple')
+    
+app = BUNDLE(
+    coll,
+    name="{name}.app",
+    icon=None,
+    bundle_identifier="com.mmm_audio.{name}",
+    info_plist={{
+        "NSHighResolutionCapable": True,
+    }},
+)
         """
         
     return spec_string
@@ -248,8 +268,7 @@ def rebuild_from_spec():
         
             PyInstaller.__main__.run([
                 "--clean",
-                "--windowed",
-                "--paths=.pixi/envs/default/lib",
+                f"--distpath={path}/dist",
                 path + f"/{paths["graph"]}.spec"
             ])
     
