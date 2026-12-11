@@ -99,8 +99,6 @@ fi
         
             PyInstaller.__main__.run([
                 "--clean",
-                "--windowed",
-                "--paths=.pixi/envs/default/lib",
                 path + f"/{paths["graph"]}.spec"
             ])
     
