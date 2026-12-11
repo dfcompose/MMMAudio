@@ -1,3 +1,7 @@
 if __name__ == "__main__":
     multiprocessing.freeze_support()
+    add_menus()
+    gui()
+    QTimer.singleShot(0, on_startup)
+    app.aboutToQuit.connect(on_exit)
     QtAsyncio.run(main(), keep_running=True)

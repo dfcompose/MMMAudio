@@ -14,11 +14,8 @@ mmm_instance : MMMAudio | None = None
 main_window = QMainWindow()
 
 
-def main():
+def gui():
     # Runs the on_startup function when the PySide6 app loads.
-    QTimer.singleShot(0, on_startup)
-    app.aboutToQuit.connect(on_exit)
-    add_menus()
     main_window.setWindowTitle("{q_graph_name}")
     main_window.resize(600, 100) # Your window can be resized here
 
