@@ -10,7 +10,7 @@ import PySide6.QtAsyncio as QtAsyncio
 app = QApplication([])
 midi_task = None
 # Where the MMMAudio instance is stored, you can change this name if desired but it must be changed in the restart_audio() function as well.
-mmm_instance : MMMAudio
+mmm_instance : MMMAudio | None = None
 main_window = QMainWindow()
 
 

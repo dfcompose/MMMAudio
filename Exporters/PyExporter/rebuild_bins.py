@@ -14,13 +14,16 @@ def quick_build(path):
     with open(dir + "/pyinstaller_paths.mmm", "r", encoding="utf-8") as file:
         paths = json.load(file)
     pass
-
+    
     Path(dir + "/bin/" + paths["engine_filename"]).unlink(missing_ok=True)
     Path(dir + "/bin/" + paths["graph_filename"]).unlink(missing_ok=True)
+    
+    try_comp = MMMAudio.compile(paths["graph"], paths["package"])
 
-    engine, graph = MMMAudio.compile(paths["graph"], paths["package"])
-
-    tmp_eng = shutil.copy2(engine.__file__, dir + "/bin")
+    if try_comp:
+        engine, graph = try_comp
+ 
+    tmp_eng = shutil.copy2(str(engine.__file__), dir + "/bin")
     tmp_graph = shutil.copy2(graph, dir + "/bin")
 
 
@@ -40,9 +43,12 @@ def main():
     Path(dir + "/bin/" + paths["engine_filename"]).unlink(missing_ok=True)
     Path(dir + "/bin/" + paths["graph_filename"]).unlink(missing_ok=True)
 
-    engine, graph = MMMAudio.compile(paths["graph"], paths["package"])
-
-    tmp_eng = shutil.copy2(engine.__file__, dir + "/bin")
+    try_comp = MMMAudio.compile(paths["graph"], paths["package"])
+    
+    if try_comp:
+        engine, graph = try_comp
+    
+    tmp_eng = shutil.copy2(str(engine.__file__), dir + "/bin")
     tmp_graph = shutil.copy2(graph, dir + "/bin")
 
 
