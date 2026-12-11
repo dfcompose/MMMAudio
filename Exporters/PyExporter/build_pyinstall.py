@@ -45,7 +45,7 @@ def main():
         shutil.copytree(ppath + "/" + resources, ppath + "/" + path + "/dist/" + resources, dirs_exist_ok=True)
 
     
-    with open(f"{paths["template"]}/additional_commands.json", "r", encoding="utf-8") as file:
+    with open(f"{Path(__file__).resolve().parent}/{paths["template"]}/additional_commands.json", "r", encoding="utf-8") as file:
         template_additions = json.load(file)
     
     for command in template_additions["additional commands"]:
